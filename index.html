@@ -6,6 +6,8 @@
     <title>Internal-Internship-Cohart2026 Management Dashboard</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS v2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -69,6 +71,20 @@
                 <div><span class="text-gray-400">Trainer:</span> <strong class="text-white">Prof. Ajay Shrivastava</strong></div>
                 <div class="h-4 w-px bg-gray-700"></div>
                 <div><span class="text-gray-400">Project Owner:</span> <strong class="text-cyan-400">Khushali Kolhe</strong></div>
+            </div>
+            <div id="admin-auth-badge" class="flex items-center gap-2 bg-gray-900/90 px-3 py-1.5 rounded-xl border border-bordercol text-xs">
+                <span id="admin-mode-indicator" class="inline-flex items-center gap-1.5 text-gray-400 font-medium">
+                    <i class="fa-solid fa-eye text-cyan-400"></i> <span>Viewer Mode</span>
+                </span>
+                <button onclick="openAdminLoginModal()" id="admin-login-btn" class="bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">
+                    Admin Login
+                </button>
+                <button onclick="handleAdminLogout()" id="admin-logout-btn" class="hidden bg-rose-950/60 hover:bg-rose-900 text-rose-300 border border-rose-800/60 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">
+                    Logout
+                </button>
+                <button onclick="openSupabaseConfigModal()" class="text-gray-400 hover:text-cyan-400 px-1.5 py-1 rounded-lg transition" title="Configure Supabase Connection">
+                    <i class="fa-solid fa-database"></i>
+                </button>
             </div>
             <button onclick="exportData()" class="bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-2 rounded-xl text-xs font-medium border border-bordercol transition flex items-center gap-2">
                 <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Backup Data</span>
@@ -1078,6 +1094,93 @@
                 <div class="flex justify-end space-x-3 pt-3 border-t border-bordercol">
                     <button type="button" onclick="closeModal('feed-config-modal')" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl font-medium">Cancel</button>
                     <button type="submit" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl font-medium shadow-lg shadow-cyan-500/25">Save &amp; Fetch Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADMIN LOGIN -->
+    <div id="admin-login-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cardbg border border-bordercol rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-bordercol pb-3">
+                <h3 class="font-bold text-white text-base flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-cyan-400"></i> Admin Sign In
+                </h3>
+                <button onclick="closeModal('admin-login-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="admin-login-form" onsubmit="handleAdminLoginSubmit(event)" class="space-y-3.5 text-xs">
+                <p class="text-gray-400 leading-relaxed">
+                    Sign in with your Supabase Admin account to award points, update team/individual links, post announcements, and log daily reports. Regular visitors remain in read-only <strong class="text-gray-200">Viewer Mode</strong>.
+                </p>
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">Admin Email</label>
+                    <input type="email" id="admin-login-email" required placeholder="admin@vitsbhopal.ac.in" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">Admin Password</label>
+                    <input type="password" id="admin-login-password" required placeholder="••••••••" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-bordercol">
+                    <button type="button" onclick="closeModal('admin-login-modal'); openSupabaseConfigModal();" class="text-cyan-400 hover:text-cyan-300 text-[11px] font-medium">
+                        <i class="fa-solid fa-database mr-1"></i> Supabase Settings
+                    </button>
+                    <div class="flex space-x-2">
+                        <button type="button" onclick="closeModal('admin-login-modal')" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl font-medium">Cancel</button>
+                        <button type="submit" id="admin-login-submit-btn" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-medium shadow-lg shadow-blue-500/25">Sign In</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: SUPABASE PROJECT SETTINGS -->
+    <div id="supabase-config-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cardbg border border-bordercol rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-bordercol pb-3">
+                <h3 class="font-bold text-white text-base flex items-center gap-2">
+                    <i class="fa-solid fa-database text-emerald-400"></i> Supabase Cloud Sync Settings
+                </h3>
+                <button onclick="closeModal('supabase-config-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="supabase-config-form" onsubmit="handleSupabaseConfigSave(event)" class="space-y-3.5 text-xs">
+                <p class="text-gray-400 leading-relaxed">
+                    Connect your Supabase project URL and public <code class="text-cyan-300">anon</code> key so edits made by logged-in Admins save to PostgreSQL and appear live for all visitors on GitHub Pages.
+                </p>
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">Supabase Project URL</label>
+                    <input type="url" id="sb-project-url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">Supabase Publishable / Anon Key</label>
+                    <input type="text" id="sb-anon-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="bg-gray-900/90 border border-bordercol rounded-xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-cyan-400">Required SQL Table &amp; RLS Setup (Run in Supabase SQL Editor)</span>
+                        <button type="button" onclick="copySupabaseSql()" class="text-[11px] bg-gray-800 hover:bg-gray-700 text-gray-200 px-2.5 py-1 rounded-lg border border-bordercol transition">
+                            <i class="fa-regular fa-copy mr-1"></i> Copy SQL
+                        </button>
+                    </div>
+                    <pre id="supabase-sql-snippet" class="text-[10px] text-gray-300 overflow-x-auto leading-relaxed">create table if not exists public.cohort_state (
+  id text primary key,
+  payload jsonb not null,
+  updated_at timestamptz default now()
+);
+
+alter table public.cohort_state enable row level security;
+
+create policy "Public read cohort_state"
+  on public.cohort_state for select
+  using (true);
+
+create policy "Authenticated admin write cohort_state"
+  on public.cohort_state for all
+  using (auth.role() = 'authenticated')
+  with check (auth.role() = 'authenticated');</pre>
+                </div>
+                <div class="flex justify-end space-x-3 pt-3 border-t border-bordercol">
+                    <button type="button" onclick="closeModal('supabase-config-modal')" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-medium shadow-lg shadow-emerald-500/25">Connect &amp; Sync</button>
                 </div>
             </form>
         </div>
@@ -2590,11 +2693,357 @@
             }
         }
 
+        // Supabase Cloud Sync & Admin Auth Configuration
+        // Replace SUPABASE_URL and SUPABASE_ANON_KEY below or configure via the database icon in the header.
+        const DEFAULT_SUPABASE_CONFIG = {
+            url: "https://wccixugrhixgngvwhvve.supabase.co",
+            anonKey: "sb_publishable_q-J9V8mT6-sK51f490C-tA_x87q9mO8"
+        };
+
+        let supabaseConfig = { ...DEFAULT_SUPABASE_CONFIG };
+        let supabaseClient = null;
+        let currentAdminUser = null;
+        let realtimeChannel = null;
+        let isApplyingRemoteState = false;
+
+        function isAdminLoggedIn() {
+            return Boolean(currentAdminUser);
+        }
+
+        function requireAdmin(actionLabel = "perform this action") {
+            if (isAdminLoggedIn()) return true;
+            showToast(`Admin sign-in required to ${actionLabel}.`);
+            openAdminLoginModal();
+            return false;
+        }
+
+        function loadSupabaseConfig() {
+            if (DEFAULT_SUPABASE_CONFIG.url && DEFAULT_SUPABASE_CONFIG.anonKey) {
+                supabaseConfig = {
+                    url: DEFAULT_SUPABASE_CONFIG.url.trim(),
+                    anonKey: DEFAULT_SUPABASE_CONFIG.anonKey.trim()
+                };
+                return;
+            }
+            const saved = localStorage.getItem('coh_supabase_cfg_v1');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    supabaseConfig = {
+                        url: (parsed.url || '').trim(),
+                        anonKey: (parsed.anonKey || '').trim()
+                    };
+                } catch (_) {}
+            }
+        }
+
+        function updateAdminUiState() {
+            const indicator = document.getElementById('admin-mode-indicator');
+            const loginBtn = document.getElementById('admin-login-btn');
+            const logoutBtn = document.getElementById('admin-logout-btn');
+
+            if (isAdminLoggedIn()) {
+                if (indicator) {
+                    indicator.className = "inline-flex items-center gap-1.5 text-emerald-400 font-semibold";
+                    indicator.innerHTML = `<i class="fa-solid fa-shield-check text-emerald-400"></i> <span>Admin (${currentAdminUser.email || 'Active'})</span>`;
+                }
+                if (loginBtn) loginBtn.classList.add('hidden');
+                if (logoutBtn) logoutBtn.classList.remove('hidden');
+            } else {
+                if (indicator) {
+                    indicator.className = "inline-flex items-center gap-1.5 text-gray-400 font-medium";
+                    indicator.innerHTML = `<i class="fa-solid fa-eye text-cyan-400"></i> <span>Viewer Mode</span>`;
+                }
+                if (loginBtn) loginBtn.classList.remove('hidden');
+                if (logoutBtn) logoutBtn.classList.add('hidden');
+            }
+        }
+
+        function openAdminLoginModal() {
+            if (!supabaseClient) {
+                showToast("Connect Supabase URL & Anon Key first to enable online Admin login.");
+                openSupabaseConfigModal();
+                return;
+            }
+            document.getElementById('admin-login-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('admin-login-email')?.focus(), 50);
+        }
+
+        async function handleAdminLoginSubmit(e) {
+            e.preventDefault();
+            if (!supabaseClient) {
+                requireAdmin("sign in");
+                return;
+            }
+            const email = document.getElementById('admin-login-email').value.trim();
+            const password = document.getElementById('admin-login-password').value;
+            const submitBtn = document.getElementById('admin-login-submit-btn');
+            if (submitBtn) submitBtn.disabled = true;
+
+            try {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) {
+                    showToast(`Login failed: ${error.message}`);
+                } else {
+                    currentAdminUser = data.user || { email };
+                    updateAdminUiState();
+                    closeModal('admin-login-modal');
+                    document.getElementById('admin-login-form').reset();
+                    showToast(`Signed in as Admin (${email}). Online edits enabled!`);
+                    await pullRemoteStateFromSupabase(false);
+                }
+            } catch (err) {
+                showToast(`Admin sign-in error: ${err.message || err}`);
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        }
+
+        async function handleAdminLogout() {
+            try {
+                if (supabaseClient) {
+                    await supabaseClient.auth.signOut();
+                }
+            } catch (_) {}
+            currentAdminUser = null;
+            updateAdminUiState();
+            showToast("Signed out. Switched back to Viewer Mode.");
+        }
+
+        function openSupabaseConfigModal() {
+            document.getElementById('sb-project-url').value = supabaseConfig.url || '';
+            document.getElementById('sb-anon-key').value = supabaseConfig.anonKey || '';
+            document.getElementById('supabase-config-modal').classList.remove('hidden');
+        }
+
+        function copySupabaseSql() {
+            const sqlText = document.getElementById('supabase-sql-snippet')?.innerText || '';
+            if (!sqlText) return;
+            navigator.clipboard?.writeText(sqlText);
+            showToast("Supabase SQL setup copied to clipboard!");
+        }
+
+        async function handleSupabaseConfigSave(e) {
+            e.preventDefault();
+            supabaseConfig.url = document.getElementById('sb-project-url').value.trim();
+            supabaseConfig.anonKey = document.getElementById('sb-anon-key').value.trim();
+            localStorage.setItem('coh_supabase_cfg_v1', JSON.stringify(supabaseConfig));
+            closeModal('supabase-config-modal');
+            await initSupabaseClientAndSync(true);
+        }
+
+        function applyPayloadObject(payload) {
+            if (!payload || typeof payload !== 'object') return;
+            isApplyingRemoteState = true;
+            try {
+                if (Array.isArray(payload.students)) studentsData = payload.students;
+                if (Array.isArray(payload.pointsLog)) pointsLog = payload.pointsLog;
+                if (Array.isArray(payload.repos)) reposData = payload.repos;
+                if (Array.isArray(payload.reports)) reportsData = payload.reports;
+                if (Array.isArray(payload.socialUpdates)) socialUpdatesData = payload.socialUpdates;
+                if (payload.feedConfig && typeof payload.feedConfig === 'object') {
+                    feedConfig = { ...feedConfig, ...payload.feedConfig };
+                }
+                localStorage.setItem('coh_students_v6', JSON.stringify(studentsData));
+                localStorage.setItem('coh_points_log_v2', JSON.stringify(pointsLog));
+                localStorage.setItem('coh_repos_v3', JSON.stringify(reposData));
+                localStorage.setItem('coh_reports_v5', JSON.stringify(reportsData));
+                localStorage.setItem('coh_social_updates_v1', JSON.stringify(socialUpdatesData));
+                localStorage.setItem('coh_feed_config_v1', JSON.stringify(feedConfig));
+                renderAll();
+            } finally {
+                isApplyingRemoteState = false;
+            }
+        }
+
+        async function pullRemoteStateFromSupabase(notifyUser = false) {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('cohort_state')
+                    .select('payload')
+                    .eq('id', 'main')
+                    .maybeSingle();
+
+                if (error) {
+                    if (notifyUser) showToast(`Supabase read notice: ${error.message}`);
+                    return;
+                }
+
+                if (data && data.payload) {
+                    applyPayloadObject(data.payload);
+                    if (notifyUser) showToast("Synced latest cohort data from Supabase!");
+                } else if (isAdminLoggedIn()) {
+                    await pushLocalStateToSupabase(false);
+                }
+            } catch (err) {
+                console.warn("Supabase pull skipped:", err);
+            }
+        }
+
+        async function pushLocalStateToSupabase(showFeedback = false) {
+            if (!supabaseClient || isApplyingRemoteState) return;
+            if (!isAdminLoggedIn()) return;
+
+            const payload = {
+                students: studentsData,
+                pointsLog: pointsLog,
+                repos: reposData,
+                reports: reportsData,
+                socialUpdates: socialUpdatesData,
+                feedConfig: feedConfig
+            };
+
+            try {
+                const { error } = await supabaseClient
+                    .from('cohort_state')
+                    .upsert({
+                        id: 'main',
+                        payload: payload,
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'id' });
+
+                if (error) {
+                    showToast(`Cloud save failed: ${error.message}`);
+                } else if (showFeedback) {
+                    showToast("Saved & published to Supabase for all visitors!");
+                }
+            } catch (err) {
+                console.warn("Supabase push failed:", err);
+            }
+        }
+
+        function subscribeToSupabaseRealtime() {
+            if (!supabaseClient) return;
+            try {
+                if (realtimeChannel) {
+                    supabaseClient.removeChannel(realtimeChannel);
+                }
+                realtimeChannel = supabaseClient
+                    .channel('cohort-state-realtime')
+                    .on(
+                        'postgres_changes',
+                        { event: '*', schema: 'public', table: 'cohort_state', filter: 'id=eq.main' },
+                        (chg) => {
+                            const nextPayload = chg.new && chg.new.payload;
+                            if (nextPayload && !isAdminLoggedIn()) {
+                                applyPayloadObject(nextPayload);
+                            }
+                        }
+                    )
+                    .subscribe();
+            } catch (err) {
+                console.warn("Realtime subscription skipped:", err);
+            }
+        }
+
+        async function initSupabaseClientAndSync(notifyUser = false) {
+            loadSupabaseConfig();
+            if (!supabaseConfig.url || !supabaseConfig.anonKey || !window.supabase) {
+                updateAdminUiState();
+                return;
+            }
+            try {
+                supabaseClient = window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey);
+                const { data: sessionData } = await supabaseClient.auth.getSession();
+                currentAdminUser = (sessionData && sessionData.session && sessionData.session.user) || null;
+                updateAdminUiState();
+
+                supabaseClient.auth.onAuthStateChange((_event, session) => {
+                    currentAdminUser = (session && session.user) || null;
+                    updateAdminUiState();
+                });
+
+                await pullRemoteStateFromSupabase(notifyUser);
+                subscribeToSupabaseRealtime();
+            } catch (err) {
+                console.warn("Supabase init error:", err);
+                updateAdminUiState();
+            }
+        }
+
+        // Wrap saveStorage so logged-in Admins also publish to Supabase
+        const __localSaveStorage = saveStorage;
+        saveStorage = function() {
+            __localSaveStorage();
+            if (!isApplyingRemoteState && isAdminLoggedIn()) {
+                pushLocalStateToSupabase(false);
+            }
+        };
+
+        // Guard admin-only write actions
+        const __origOpenAddPointsModal = openAddPointsModal;
+        openAddPointsModal = function(preselectedName) {
+            if (!requireAdmin("award points")) return;
+            __origOpenAddPointsModal(preselectedName);
+        };
+
+        const __origQuickAwardPoints = quickAwardPoints;
+        quickAwardPoints = function(name, pts, activityLabel) {
+            if (!requireAdmin("quick-add points")) return;
+            __origQuickAwardPoints(name, pts, activityLabel);
+        };
+
+        const __origOpenRepoModal = openRepoModal;
+        openRepoModal = function(defaultScope = 'team') {
+            if (!requireAdmin("add team or individual links")) return;
+            __origOpenRepoModal(defaultScope);
+        };
+
+        const __origOpenRepoModalForEdit = openRepoModalForEdit;
+        openRepoModalForEdit = function(id, focusPlatform = null) {
+            if (!requireAdmin("edit links")) return;
+            __origOpenRepoModalForEdit(id, focusPlatform);
+        };
+
+        const __origToggleRepoStatus = toggleRepoStatus;
+        toggleRepoStatus = function(id) {
+            if (!requireAdmin("toggle link status")) return;
+            __origToggleRepoStatus(id);
+        };
+
+        const __origDeleteRepoEntry = deleteRepoEntry;
+        deleteRepoEntry = function(id) {
+            if (!requireAdmin("remove link entries")) return;
+            __origDeleteRepoEntry(id);
+        };
+
+        const __origOpenReportModal = openReportModal;
+        openReportModal = function() {
+            if (!requireAdmin("log daily reports")) return;
+            __origOpenReportModal();
+        };
+
+        const __origOpenSocialUpdateModal = openSocialUpdateModal;
+        openSocialUpdateModal = function() {
+            if (!requireAdmin("post announcements")) return;
+            __origOpenSocialUpdateModal();
+        };
+
+        const __origDeleteSocialUpdate = deleteSocialUpdate;
+        deleteSocialUpdate = function(id) {
+            if (!requireAdmin("remove social updates")) return;
+            __origDeleteSocialUpdate(id);
+        };
+
+        const __origOpenFeedConfigModal = openFeedConfigModal;
+        openFeedConfigModal = function() {
+            if (!requireAdmin("configure feed sources")) return;
+            __origOpenFeedConfigModal();
+        };
+
+        const __origResetData = resetData;
+        resetData = function() {
+            if (!requireAdmin("reset cohort data")) return;
+            __origResetData();
+        };
+
         // Initialize on load
-        window.onload = function() {
+        window.onload = async function() {
             initStorage();
             renderAll();
             fetchSocialUpdates(false);
+            await initSupabaseClientAndSync(false);
         };
     </script>
 </body>
