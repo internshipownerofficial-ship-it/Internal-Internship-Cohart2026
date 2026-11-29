@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internal-Internship-Cohart2026 Management Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#0a0f1d',
+                        cardbg: '#111827',
+                        bordercol: '#1f2937',
+                        accentblue: '#3b82f6',
+                        accentgreen: '#10b981',
+                        accentcyan: '#06b6d4',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0f1d; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+        @keyframes rowFlash {
+            0% { background-color: rgba(6, 182, 212, 0.28); }
+            100% { background-color: transparent; }
+        }
+        .rank-updated-row {
+            animation: rowFlash 2.2s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-darkbg text-gray-100 min-h-screen flex flex-col">
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-gray-900 border border-accentgreen text-white px-5 py-3 rounded-xl shadow-2xl flex items-center space-x-3">
+        <i class="fa-solid fa-circle-check text-accentgreen text-xl"></i>
+        <span id="toast-message" class="text-sm font-medium">Action completed successfully!</span>
+    </div>
+
+    <!-- Top Navigation Header -->
+    <header class="bg-cardbg border-b border-bordercol sticky top-0 z-40 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="bg-gradient-to-tr from-cyan-500 to-blue-600 p-2.5 rounded-xl shadow-lg shadow-cyan-500/20 text-white font-bold text-lg flex items-center justify-center w-10 h-10">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg tracking-wide text-white flex items-center gap-2">
+                    Internal-Internship-Cohart2026 <span class="text-xs uppercase px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-400 border border-cyan-800">VITS Bhopal</span>
+                </h1>
+                <p class="text-xs text-gray-400">14-Day Edge AI Fellowship & Management Portal</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-4">
+            <div class="hidden md:flex items-center space-x-3 bg-gray-900/80 px-4 py-2 rounded-xl border border-bordercol text-xs">
+                <div><span class="text-gray-400">Trainer:</span> <strong class="text-white">Prof. Ajay Shrivastava</strong></div>
+                <div class="h-4 w-px bg-gray-700"></div>
+                <div><span class="text-gray-400">Project Owner:</span> <strong class="text-cyan-400">Khushali Kolhe</strong></div>
+            </div>
+            <button onclick="exportData()" class="bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-2 rounded-xl text-xs font-medium border border-bordercol transition flex items-center gap-2">
+                <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Backup Data</span>
+            </button>
+            <button onclick="resetData()" class="bg-rose-950/40 hover:bg-rose-900/60 text-rose-400 px-3 py-2 rounded-xl text-xs font-medium border border-rose-900/50 transition flex items-center gap-2" title="Reset all points to 0 & default state">
+                <i class="fa-solid fa-rotate-right"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container Layout -->
+    <div class="flex-1 flex flex-col md:flex-row">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-full md:w-64 bg-cardbg border-r border-bordercol p-4 flex flex-col space-y-1">
+            <div class="text-xs font-semibold text-gray-500 px-3 py-2 uppercase tracking-wider">Navigation</div>
+            
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center space-x-3 px-3 py-3 rounded-xl text-sm font-medium transition bg-blue-600/10 text-blue-400 border border-blue-500/30">
+                <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                <span>Dashboard Overview</span>
+            </button>
+            
+            <button onclick="switchTab('teams')" id="nav-teams" class="nav-btn w-full flex items-center space-x-3 px-3 py-3 rounded-xl text-sm font-medium transition text-gray-400 hover:bg-gray-800/60 hover:text-gray-200">
+                <i class="fa-solid fa-users-rectangle w-5 text-center"></i>
+                <span>Teams & Rosters</span>
+            </button>
+
+            <button onclick="switchTab('curriculum')" id="nav-curriculum" class="nav-btn w-full flex items-center space-x-3 px-3 py-3 rounded-xl text-sm font-medium transition text-gray-400 hover:bg-gray-800/60 hover:text-gray-200">
+                <i class="fa-solid fa-book-open w-5 text-center"></i>
+                <span>Day-Wise Curriculum</span>
+            </button>
+
+            <button onclick="switchTab('scorecard')" id="nav-scorecard" class="nav-btn w-full flex items-center space-x-3 px-3 py-3 rounded-xl text-sm font-medium transition text-gray-400 hover:bg-gray-800/60 hover:text-gray-200">
+                <i class="fa-solid fa-award w-5 text-center"></i>
+                <span>Points & Scorecard</span>
+            </button>
+
+            <button onclick="switchTab('repos')" id="nav-repos" class="nav-btn w-full flex items-center space-x-3 px-3 py-3 rounded-xl text-sm font-medium transition text-gray-400 hover:bg-gray-800/60 hover:text-gray-200">
+                <i class="fa-brands fa-github w-5 text-center"></i>
+                <span>Repositories Tracker</span>
+            </button>
+
+            <button onclick="switchTab('dsm')" id="nav-dsm" class="nav-btn w-full flex items-center space-x-3 px-3 py-3 rounded-xl text-sm font-medium transition text-gray-400 hover:bg-gray-800/60 hover:text-gray-200">
+                <i class="fa-solid fa-clipboard-user w-5 text-center"></i>
+                <span>Daily Reports & DSM</span>
+            </button>
+
+            <div class="pt-6 mt-auto">
+                <div class="bg-gradient-to-br from-blue-950/40 to-cyan-950/40 border border-blue-900/40 p-4 rounded-xl">
+                    <div class="text-xs font-semibold text-cyan-400 mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info"></i> Cohart Rule
+                    </div>
+                    <p class="text-xs text-gray-300 leading-relaxed">
+                        All members start at <strong>0 points</strong>. Technical work earns higher points than promotional tasks. Threshold for premium eligibility: <strong>250 points</strong>.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-6 overflow-y-auto max-w-7xl mx-auto w-full">
+
+            <!-- TAB 1: DASHBOARD OVERVIEW -->
+            <section id="tab-dashboard" class="tab-content space-y-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-white tracking-tight">Dashboard Overview</h2>
+                    <p class="text-sm text-gray-400">Welcome to Internal-Internship-Cohart2026 central command hub at VITS Bhopal.</p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-cardbg border border-bordercol p-5 rounded-2xl flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Total Fellows</p>
+                            <h3 id="stat-total-fellows" class="text-3xl font-bold text-white mt-1">25</h3>
+                            <span class="text-xs text-accentgreen font-medium mt-1 inline-block"><i class="fa-solid fa-arrow-up"></i> 100% Enrolled</span>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-500/10 border border-blue-500/30 rounded-xl flex items-center justify-center text-blue-400 text-xl">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-cardbg border border-bordercol p-5 rounded-2xl flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Active Squads</p>
+                            <h3 id="stat-total-squads" class="text-3xl font-bold text-white mt-1">6</h3>
+                            <span class="text-xs text-cyan-400 font-medium mt-1 inline-block"><i class="fa-solid fa-check"></i> Fully staffed</span>
+                        </div>
+                        <div class="w-12 h-12 bg-cyan-500/10 border border-cyan-500/30 rounded-xl flex items-center justify-center text-cyan-400 text-xl">
+                            <i class="fa-solid fa-people-group"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-cardbg border border-bordercol p-5 rounded-2xl flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Total Points Logged</p>
+                            <h3 id="stat-total-points" class="text-3xl font-bold text-white mt-1">0</h3>
+                            <span class="text-xs text-amber-400 font-medium mt-1 inline-block"><i class="fa-solid fa-bolt"></i> Fresh Start (0 Baseline)</span>
+                        </div>
+                        <div class="w-12 h-12 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-center justify-center text-amber-400 text-xl">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-cardbg border border-bordercol p-5 rounded-2xl flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-gray-400 uppercase tracking-wider">Program Duration</p>
+                            <h3 class="text-3xl font-bold text-white mt-1">14 Days</h3>
+                            <span class="text-xs text-purple-400 font-medium mt-1 inline-block"><i class="fa-solid fa-microchip"></i> Edge AI Track</span>
+                        </div>
+                        <div class="w-12 h-12 bg-purple-500/10 border border-purple-500/30 rounded-xl flex items-center justify-center text-purple-400 text-xl">
+                            <i class="fa-solid fa-calendar-day"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions & Leadership -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-cardbg border border-bordercol p-6 rounded-2xl space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-bullhorn text-cyan-400"></i> Cohart Announcements & Guidelines
+                                </h3>
+                                <p id="social-sync-status" class="text-[11px] text-gray-400 mt-0.5">
+                                    Synced with LinkedIn, Instagram &amp; Repositories Tracker
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="fetchSocialUpdates(true)" id="fetch-social-btn" class="bg-cyan-600/20 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-500/40 px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5" title="Fetch updates from LinkedIn & Instagram">
+                                    <i id="fetch-social-icon" class="fa-solid fa-arrows-rotate"></i> <span>Fetch Updates</span>
+                                </button>
+                                <button onclick="openSocialUpdateModal()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-md shadow-blue-500/20">
+                                    <i class="fa-solid fa-plus"></i> Post Update
+                                </button>
+                                <button onclick="openFeedConfigModal()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-2.5 py-1.5 rounded-xl text-xs border border-bordercol transition" title="Configure LinkedIn & Instagram Feed URLs">
+                                    <i class="fa-solid fa-sliders"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Platform Filter Pills & Quick Search -->
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-1 border-t border-bordercol/70">
+                            <div class="flex flex-wrap items-center gap-1.5" id="announcement-filter-pills">
+                                <button onclick="setAnnouncementFilter('all')" id="ann-pill-all" class="ann-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-600 text-white transition">
+                                    All (<span id="ann-count-all">0</span>)
+                                </button>
+                                <button onclick="setAnnouncementFilter('linkedin')" id="ann-pill-linkedin" class="ann-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-gray-900 text-sky-300 border border-sky-800/60 hover:bg-sky-950/60 transition flex items-center gap-1">
+                                    <i class="fa-brands fa-linkedin text-sky-400"></i> LinkedIn (<span id="ann-count-linkedin">0</span>)
+                                </button>
+                                <button onclick="setAnnouncementFilter('instagram')" id="ann-pill-instagram" class="ann-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-gray-900 text-pink-300 border border-pink-800/60 hover:bg-pink-950/60 transition flex items-center gap-1">
+                                    <i class="fa-brands fa-instagram text-pink-400"></i> Instagram (<span id="ann-count-instagram">0</span>)
+                                </button>
+                                <button onclick="setAnnouncementFilter('guideline')" id="ann-pill-guideline" class="ann-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-gray-900 text-gray-300 border border-bordercol hover:bg-gray-800 transition flex items-center gap-1">
+                                    <i class="fa-solid fa-thumbtack text-amber-400"></i> Guidelines (<span id="ann-count-guideline">3</span>)
+                                </button>
+                            </div>
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass text-gray-500 text-[11px] absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="announcement-search" oninput="renderAnnouncementsFeed()" placeholder="Filter updates..." class="bg-gray-900 border border-bordercol rounded-lg pl-7 pr-2.5 py-1 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 w-full sm:w-44">
+                            </div>
+                        </div>
+
+                        <!-- Connected LinkedIn & Instagram Handles Bar -->
+                        <div id="connected-social-handles" class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                            <!-- Populated dynamically from feed config & Repositories Tracker -->
+                        </div>
+
+                        <!-- Dynamic Announcements & Social Updates Feed -->
+                        <div id="announcements-feed-list" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Leadership Hierarchy Card -->
+                    <div class="bg-cardbg border border-bordercol p-6 rounded-2xl flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-lg text-white mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-chess-king text-amber-400"></i> Leadership Hierarchy
+                            </h3>
+                            <ul class="space-y-3.5 text-xs">
+                                <li class="border-l-2 border-accentblue pl-3 py-1">
+                                    <span class="text-gray-400 block">Trainer</span>
+                                    <strong class="text-white text-sm">Prof. Ajay Shrivastava</strong>
+                                </li>
+                                <li class="border-l-2 border-accentcyan pl-3 py-1">
+                                    <span class="text-gray-400 block">Project Owner</span>
+                                    <strong class="text-cyan-400 text-sm">Khushali Kolhe</strong>
+                                </li>
+                                <li class="border-l-2 border-accentgreen pl-3 py-1">
+                                    <span class="text-gray-400 block">Integrator</span>
+                                    <strong class="text-emerald-400 text-sm">Mahima Barpete</strong>
+                                </li>
+                                <li class="border-l-2 border-amber-400 pl-3 py-1">
+                                    <span class="text-gray-400 block">Associate Incharge</span>
+                                    <strong class="text-white text-sm">Kajal Patle</strong>
+                                </li>
+                                <li class="border-l-2 border-purple-400 pl-3 py-1">
+                                    <span class="text-gray-400 block">Associate Incharge</span>
+                                    <strong class="text-white text-sm">Devesh Kumar Shivam</strong>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-bordercol space-y-2">
+                            <button onclick="switchTab('curriculum')" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white py-2.5 rounded-xl font-medium text-xs transition shadow-lg shadow-cyan-500/20">
+                                View 14-Day Curriculum
+                            </button>
+                            <button onclick="switchTab('teams')" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-xl font-medium text-xs transition shadow-lg shadow-blue-500/20">
+                                View All 6 Squads & Roster
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: TEAMS & ROSTERS -->
+            <section id="tab-teams" class="tab-content hidden space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white tracking-tight">Teams & Rosters Management</h2>
+                        <p class="text-sm text-gray-400">Filter and explore the 6 squads comprising all <span id="teams-fellow-count">25</span> fellows.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass text-gray-500 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="team-member-search" oninput="filterTeams()" placeholder="Filter by member or role..." class="bg-gray-900 border border-bordercol rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <select id="team-filter" onchange="filterTeams()" class="bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                            <option value="all">All 6 Squads</option>
+                            <option value="Team 1">Team 1</option>
+                            <option value="Team 2">Team 2</option>
+                            <option value="Team 3">Team 3</option>
+                            <option value="Team 4">Team 4</option>
+                            <option value="Team 5">Team 5</option>
+                            <option value="Team 6">Team 6</option>
+                        </select>
+                        <button onclick="resetTeamsFilters()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-2 rounded-xl text-xs border border-bordercol transition" title="Clear team filters">
+                            <i class="fa-solid fa-filter-circle-xmark"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Core Leadership Summary -->
+                <div class="bg-gradient-to-r from-blue-950/40 via-cardbg to-cyan-950/40 border border-blue-500/30 p-6 rounded-2xl">
+                    <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-user-tie text-amber-400"></i> Core Cohart Leadership & Associates
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
+                        <div class="bg-gray-900/80 p-4 rounded-xl border border-bordercol">
+                            <span class="text-gray-400 block uppercase font-semibold text-[10px]">Trainer</span>
+                            <strong class="text-white text-sm mt-1 block">Prof. Ajay Shrivastava</strong>
+                            <span class="text-cyan-400 text-[11px] mt-0.5 block">Program Oversight</span>
+                        </div>
+                        <div class="bg-gray-900/80 p-4 rounded-xl border border-bordercol">
+                            <span class="text-gray-400 block uppercase font-semibold text-[10px]">Project Owner</span>
+                            <strong class="text-cyan-400 text-sm mt-1 block">Khushali Kolhe</strong>
+                            <span class="text-gray-300 text-[11px] mt-0.5 block">Overall Incharge & SPOC</span>
+                        </div>
+                        <div class="bg-gray-900/80 p-4 rounded-xl border border-bordercol">
+                            <span class="text-gray-400 block uppercase font-semibold text-[10px]">Integrator</span>
+                            <strong class="text-emerald-400 text-sm mt-1 block">Mahima Barpete</strong>
+                            <span class="text-gray-300 text-[11px] mt-0.5 block">Integration & Team 6</span>
+                        </div>
+                        <div class="bg-gray-900/80 p-4 rounded-xl border border-bordercol">
+                            <span class="text-gray-400 block uppercase font-semibold text-[10px]">Associate Incharge</span>
+                            <strong class="text-white text-sm mt-1 block">Kajal Patle</strong>
+                            <span class="text-gray-300 text-[11px] mt-0.5 block">Operations & Team 2</span>
+                        </div>
+                        <div class="bg-gray-900/80 p-4 rounded-xl border border-bordercol">
+                            <span class="text-gray-400 block uppercase font-semibold text-[10px]">Associate Incharge</span>
+                            <strong class="text-white text-sm mt-1 block">Devesh Kumar Shivam</strong>
+                            <span class="text-gray-300 text-[11px] mt-0.5 block">Scrum & Team 2</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Squads Grid -->
+                <div id="teams-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Dynamic squads injected by JS -->
+                </div>
+            </section>
+
+            <!-- TAB 3: DAY-WISE CURRICULUM -->
+            <section id="tab-curriculum" class="tab-content hidden space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+                            <span>📚 Day-Wise Curriculum</span>
+                            <span class="text-xs font-semibold uppercase px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-400 border border-cyan-800">14 Days</span>
+                        </h2>
+                        <p class="text-sm text-gray-400 mt-1">Structured 14-day syllabus from Linux & C fundamentals to Shrike FI deployment and Edge AI inference.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass text-gray-500 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="curriculum-search" oninput="filterCurriculum()" placeholder="Filter topic, day, or tool..." class="bg-gray-900 border border-bordercol rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <select id="day-phase-filter" onchange="filterCurriculum()" class="bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                            <option value="all">All 14 Days</option>
+                            <option value="foundation">Days 1–4: C/C++ & Math</option>
+                            <option value="embedded">Days 5–8: Shrike FI & Testing</option>
+                            <option value="ai">Days 9–14: ML/DL & Edge AI</option>
+                        </select>
+                        <button onclick="resetCurriculumFilters()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-2 rounded-xl text-xs border border-bordercol transition" title="Clear curriculum filters">
+                            <i class="fa-solid fa-filter-circle-xmark"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 14-Day Grid -->
+                <div id="curriculum-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Populated dynamically by JS -->
+                </div>
+
+                <!-- Technology Stack, Expected Outcomes & Final Project Deliverables -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-2">
+                    <!-- Technology Stack -->
+                    <div class="bg-cardbg border border-bordercol p-6 rounded-2xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-bordercol pb-3">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <span>🛠️ Technology Stack</span>
+                            </h3>
+                            <span class="text-[11px] text-cyan-400 bg-cyan-950 px-2.5 py-0.5 rounded-full border border-cyan-900">Core Tools</span>
+                        </div>
+                        <ul class="space-y-2.5 text-xs text-gray-300">
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-terminal text-cyan-400 mt-0.5"></i>
+                                <span>Linux, GCC/G++, GDB, CMake and Git</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-code text-blue-400 mt-0.5"></i>
+                                <span>C and C++ for application and embedded development</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-cubes text-purple-400 mt-0.5"></i>
+                                <span>Modern C++: OOP, RAII and STL</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-microchip text-emerald-400 mt-0.5"></i>
+                                <span>Shrike FI SDK and supported hardware interfaces</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-vial-circle-check text-amber-400 mt-0.5"></i>
+                                <span>Python + pytest for testing and automation</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-brain text-rose-400 mt-0.5"></i>
+                                <span>C++ libraries and compatible runtimes for AI/ML/DL implementation</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Expected Outcomes -->
+                    <div class="bg-cardbg border border-bordercol p-6 rounded-2xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-bordercol pb-3">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <span>🎯 Expected Outcomes</span>
+                            </h3>
+                            <span class="text-[11px] text-emerald-400 bg-emerald-950 px-2.5 py-0.5 rounded-full border border-emerald-900">7 Competencies</span>
+                        </div>
+                        <ul class="space-y-2.5 text-xs text-gray-300">
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-emerald-400">✅</span>
+                                <span>Develop C/C++ applications in Linux.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-emerald-400">✅</span>
+                                <span>Implement GPIO and communication protocols.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-emerald-400">✅</span>
+                                <span>Build reusable, resource-safe C++ components.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-emerald-400">✅</span>
+                                <span>Implement selected ML/DL algorithms in C++.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-emerald-400">✅</span>
+                                <span>Deploy a suitable AI inference model on compatible hardware.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-emerald-400">✅</span>
+                                <span>Automate software and supported hardware testing using pytest.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-emerald-400">✅</span>
+                                <span>Build and demonstrate an integrated Edge AI prototype.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Final Project Deliverables -->
+                    <div class="bg-gradient-to-br from-blue-950/30 via-cardbg to-cyan-950/30 border border-cyan-800/40 p-6 rounded-2xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-bordercol pb-3">
+                            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                                <span>🏆 Final Project Deliverables</span>
+                            </h3>
+                            <span class="text-[11px] text-amber-400 bg-amber-950 px-2.5 py-0.5 rounded-full border border-amber-900">Day 14</span>
+                        </div>
+                        <ul class="space-y-2.5 text-xs text-gray-300">
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-folder-open text-amber-400 mt-0.5"></i>
+                                <span>Source code and build instructions</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-screwdriver-wrench text-cyan-400 mt-0.5"></i>
+                                <span>Hardware demonstration</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-microchip text-blue-400 mt-0.5"></i>
+                                <span>C++ AI inference implementation</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-file-circle-check text-emerald-400 mt-0.5"></i>
+                                <span>pytest test suite and reports</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-gauge-high text-purple-400 mt-0.5"></i>
+                                <span>Accuracy, latency and resource measurements where supported</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-person-chalkboard text-rose-400 mt-0.5"></i>
+                                <span>Final technical presentation</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: POINTS & SCORECARD -->
+            <section id="tab-scorecard" class="tab-content hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white tracking-tight">Points & Tracker Scorecard</h2>
+                        <p class="text-sm text-gray-400">Scoring system table and interactive leaderboard starting from 0 points with live auto-ranking and filters.</p>
+                    </div>
+                    <button onclick="openAddPointsModal()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2.5 rounded-xl text-xs font-semibold transition flex items-center gap-2 shadow-lg shadow-blue-500/25 self-start sm:self-auto">
+                        <i class="fa-solid fa-plus"></i> Award Activity Points
+                    </button>
+                </div>
+
+                <!-- Scoring System Table -->
+                <div class="bg-cardbg border border-bordercol rounded-2xl p-6 space-y-4 shadow-xl">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-table text-cyan-400"></i> Official Scoring System Reference
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-gray-900/90 text-gray-400 uppercase tracking-wider border-b border-bordercol">
+                                <tr>
+                                    <th class="p-3">Activity</th>
+                                    <th class="p-3 text-center">Points</th>
+                                    <th class="p-3">Requirements & Conditions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-bordercol text-gray-300">
+                                <tr>
+                                    <td class="p-3 font-semibold text-white">Documentation contribution</td>
+                                    <td class="p-3 text-center text-cyan-400 font-mono font-bold">30 pts</td>
+                                    <td class="p-3">High priority across repositories</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-semibold text-white">Technical blog</td>
+                                    <td class="p-3 text-center text-cyan-400 font-mono font-bold">40 pts</td>
+                                    <td class="p-3">Published on approved platforms</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-semibold text-white">GitHub Project</td>
+                                    <td class="p-3 text-center text-cyan-400 font-mono font-bold">70 pts</td>
+                                    <td class="p-3">Exclusively built with Vicharak/Shrike products</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-semibold text-white">Workshop</td>
+                                    <td class="p-3 text-center text-cyan-400 font-mono font-bold">100 pts</td>
+                                    <td class="p-3">Organized for the campus community</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-semibold text-white">Video Tutorial</td>
+                                    <td class="p-3 text-center text-cyan-400 font-mono font-bold">90 pts</td>
+                                    <td class="p-3">Technical walkthrough or Shrike FI / Edge AI tutorial</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-semibold text-white">Community Support</td>
+                                    <td class="p-3 text-center text-cyan-400 font-mono font-bold">20 pts</td>
+                                    <td class="p-3">Peer troubleshooting and cohort onboarding support</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-semibold text-white">Bug Report</td>
+                                    <td class="p-3 text-center text-cyan-400 font-mono font-bold">25 pts</td>
+                                    <td class="p-3">Must be verified by technical team</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-semibold text-white">Feature Suggestion Accepted</td>
+                                    <td class="p-3 text-center text-cyan-400 font-mono font-bold">60 pts</td>
+                                    <td class="p-3">Requires technical team approval</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-semibold text-white">Customer Referral</td>
+                                    <td class="p-3 text-center text-cyan-400 font-mono font-bold">30 pts</td>
+                                    <td class="p-3">Verified referral for Vicharak / Shrike products</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Leaderboard Table -->
+                <div class="bg-cardbg border border-bordercol rounded-2xl overflow-hidden shadow-xl">
+                    <div class="p-4 border-b border-bordercol space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-ranking-star text-amber-400"></i> Fellow Leaderboard (Threshold: 250 pts)
+                                </h3>
+                                <span class="text-[11px] bg-cyan-950/80 text-cyan-400 border border-cyan-800/70 px-2.5 py-0.5 rounded-full font-medium">
+                                    <i class="fa-solid fa-bolt"></i> Auto-Rank Active
+                                </span>
+                                <span id="leaderboard-filter-count" class="text-[11px] text-gray-400">Showing 25 of 25</span>
+                            </div>
+                            <button onclick="openAddPointsModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-md shadow-emerald-500/20 self-start sm:self-auto">
+                                <i class="fa-solid fa-plus"></i> Add Points
+                            </button>
+                        </div>
+
+                        <!-- Multi-Filter Bar for Anyone -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 pt-1">
+                            <div class="relative lg:col-span-2">
+                                <i class="fa-solid fa-magnifying-glass text-gray-500 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="leaderboard-search" oninput="renderLeaderboard()" placeholder="Search fellow name..." class="w-full bg-gray-900 border border-bordercol rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500">
+                            </div>
+                            <select id="leaderboard-team-filter" onchange="renderLeaderboard()" class="bg-gray-900 border border-bordercol rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500">
+                                <option value="all">All Squads (Team 1–6)</option>
+                                <option value="Team 1">Team 1</option>
+                                <option value="Team 2">Team 2</option>
+                                <option value="Team 3">Team 3</option>
+                                <option value="Team 4">Team 4</option>
+                                <option value="Team 5">Team 5</option>
+                                <option value="Team 6">Team 6</option>
+                            </select>
+                            <select id="leaderboard-status-filter" onchange="renderLeaderboard()" class="bg-gray-900 border border-bordercol rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500">
+                                <option value="all">All Statuses</option>
+                                <option value="eligible">Eligible (≥250 pts)</option>
+                                <option value="below">Below Threshold (&lt;250 pts)</option>
+                                <option value="scored">Scored (&gt;0 pts)</option>
+                                <option value="zero">Zero Points (0 pts)</option>
+                            </select>
+                            <div class="flex items-center gap-2">
+                                <select id="leaderboard-sort" onchange="renderLeaderboard()" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500">
+                                    <option value="rank-asc">Sort: Rank (Highest)</option>
+                                    <option value="points-asc">Sort: Lowest Points</option>
+                                    <option value="name-asc">Sort: Name (A–Z)</option>
+                                    <option value="team-asc">Sort: Squad</option>
+                                </select>
+                                <button onclick="resetLeaderboardFilters()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-2.5 py-1.5 rounded-xl text-xs border border-bordercol transition shrink-0" title="Reset leaderboard filters">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-gray-900/90 text-gray-400 uppercase tracking-wider border-b border-bordercol">
+                                <tr>
+                                    <th class="p-4">Rank</th>
+                                    <th class="p-4">Fellow Name</th>
+                                    <th class="p-4">Squad</th>
+                                    <th class="p-4 text-center">Activities Logged</th>
+                                    <th class="p-4 text-right">Total Points</th>
+                                    <th class="p-4 text-center">Status</th>
+                                    <th class="p-4 text-right">Quick Add Points</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboard-tbody" class="divide-y divide-bordercol">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Recent Points Audit Log -->
+                <div class="bg-cardbg border border-bordercol rounded-2xl overflow-hidden shadow-xl">
+                    <div class="p-4 border-b border-bordercol flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-cyan-400"></i> Recent Points Activity Log
+                        </h3>
+                        <span id="points-log-count" class="text-xs text-gray-400">0 logged entries</span>
+                    </div>
+                    <div id="points-log-container" class="p-4 text-xs text-gray-400">
+                        All members start at 0 points. Use <strong class="text-gray-200">+30</strong>, <strong class="text-gray-200">+70</strong>, or <strong class="text-gray-200">+ Add</strong> on any fellow row to award points and auto-update ranks.
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: REPOSITORIES TRACKER -->
+            <section id="tab-repos" class="tab-content hidden space-y-6">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white tracking-tight">Repositories & Social Links Tracker</h2>
+                        <p class="text-sm text-gray-400">Manage & filter GitHub, LinkedIn, Instagram, YouTube (YT), and X links for individuals and teams.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openRepoModal('individual')" class="bg-purple-600 hover:bg-purple-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-purple-500/20">
+                            <i class="fa-solid fa-user-plus"></i> Add Individual Links
+                        </button>
+                        <button onclick="openRepoModal('team')" class="bg-cyan-600 hover:bg-cyan-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-cyan-500/20">
+                            <i class="fa-solid fa-people-group"></i> Add Team Links
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Multi-Filter Bar for Teams, Individuals & Platforms -->
+                <div class="bg-cardbg border border-bordercol p-4 rounded-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+                    <div class="relative lg:col-span-2">
+                        <i class="fa-solid fa-magnifying-glass text-gray-500 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="repo-search" oninput="renderRepos()" placeholder="Search fellow, squad, project, or URL..." class="w-full bg-gray-900 border border-bordercol rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <select id="repo-scope-filter" onchange="renderRepos()" class="bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                        <option value="all">All (Teams & Individuals)</option>
+                        <option value="team">Teams Only</option>
+                        <option value="individual">Individuals Only</option>
+                    </select>
+                    <select id="repo-team-filter" onchange="renderRepos()" class="bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                        <option value="all">All Squads (Team 1–6)</option>
+                        <option value="Team 1">Team 1</option>
+                        <option value="Team 2">Team 2</option>
+                        <option value="Team 3">Team 3</option>
+                        <option value="Team 4">Team 4</option>
+                        <option value="Team 5">Team 5</option>
+                        <option value="Team 6">Team 6</option>
+                    </select>
+                    <select id="repo-platform-filter" onchange="renderRepos()" class="bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                        <option value="all">All Platforms</option>
+                        <option value="github">Has GitHub</option>
+                        <option value="linkedin">Has LinkedIn</option>
+                        <option value="instagram">Has Instagram</option>
+                        <option value="youtube">Has YouTube (YT)</option>
+                        <option value="x">Has X</option>
+                    </select>
+                    <div class="flex items-center gap-2">
+                        <select id="repo-status-filter" onchange="renderRepos()" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                            <option value="all">All Statuses</option>
+                            <option value="Verified">Verified</option>
+                            <option value="Pending Review">Pending Review</option>
+                        </select>
+                        <button onclick="resetRepoFilters()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-2 rounded-xl text-xs border border-bordercol transition shrink-0" title="Clear repository filters">
+                            <i class="fa-solid fa-filter-circle-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Repositories & Social Links Grid -->
+                <div id="repos-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Dynamic repo cards -->
+                </div>
+            </section>
+
+            <!-- TAB 6: DAILY REPORTS & DSM LOG -->
+            <section id="tab-dsm" class="tab-content hidden space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white tracking-tight">Daily Reports & DSM Log</h2>
+                        <p class="text-sm text-gray-400">Filter day-wise standup logs and progress reports submitted by Scrum Masters.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass text-gray-500 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="report-search" oninput="renderReports()" placeholder="Filter work or blockers..." class="bg-gray-900 border border-bordercol rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <select id="report-team-filter" onchange="renderReports()" class="bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                            <option value="all">All Squads</option>
+                            <option value="Team 1">Team 1</option>
+                            <option value="Team 2">Team 2</option>
+                            <option value="Team 3">Team 3</option>
+                            <option value="Team 4">Team 4</option>
+                            <option value="Team 5">Team 5</option>
+                            <option value="Team 6">Team 6</option>
+                        </select>
+                        <select id="report-day-filter" onchange="renderReports()" class="bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                            <option value="all">All Days</option>
+                            <option value="Day 1">Day 1</option>
+                            <option value="Day 2">Day 2</option>
+                            <option value="Day 3">Day 3</option>
+                            <option value="Day 4">Day 4</option>
+                            <option value="Day 5">Day 5</option>
+                            <option value="Day 6">Day 6</option>
+                            <option value="Day 7">Day 7</option>
+                            <option value="Day 8">Day 8</option>
+                            <option value="Day 9">Day 9</option>
+                            <option value="Day 10">Day 10</option>
+                            <option value="Day 11">Day 11</option>
+                            <option value="Day 12">Day 12</option>
+                            <option value="Day 13">Day 13</option>
+                            <option value="Day 14">Day 14</option>
+                        </select>
+                        <button onclick="resetReportFilters()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-2 rounded-xl text-xs border border-bordercol transition" title="Clear report filters">
+                            <i class="fa-solid fa-filter-circle-xmark"></i>
+                        </button>
+                        <button onclick="openReportModal()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 shadow-lg shadow-blue-500/25">
+                            <i class="fa-solid fa-file-pen"></i> Log Report
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Reports Table -->
+                <div class="bg-cardbg border border-bordercol rounded-2xl overflow-hidden shadow-xl">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-gray-900/90 text-gray-400 uppercase tracking-wider border-b border-bordercol">
+                                <tr>
+                                    <th class="p-4">Day / Cycle</th>
+                                    <th class="p-4">Squad & Scrum Master</th>
+                                    <th class="p-4">Work Completed</th>
+                                    <th class="p-4">Blockers</th>
+                                    <th class="p-4">Next Day Plan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reports-tbody" class="divide-y divide-bordercol">
+                                <!-- Dynamic reports -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL: AWARD POINTS -->
+    <div id="points-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cardbg border border-bordercol rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-bordercol pb-3">
+                <h3 class="font-bold text-white text-base flex items-center gap-2">
+                    <i class="fa-solid fa-award text-cyan-400"></i> Award Fellow Points
+                </h3>
+                <button onclick="closeModal('points-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="points-form" onsubmit="handleAwardPoints(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">Select Fellow</label>
+                    <select id="point-fellow-select" required class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-blue-500">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">Activity Type</label>
+                    <select id="point-activity-select" onchange="toggleCustomPointsInput()" required class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-blue-500">
+                        <option value="Documentation contribution (30 pts)">Documentation contribution (30 pts)</option>
+                        <option value="Technical blog (40 pts)">Technical blog (40 pts)</option>
+                        <option value="GitHub Project (70 pts)">GitHub Project (70 pts)</option>
+                        <option value="Workshop (100 pts)">Workshop (100 pts)</option>
+                        <option value="Video Tutorial (90 pts)">Video Tutorial (90 pts)</option>
+                        <option value="Community Support (20 pts)">Community Support (20 pts)</option>
+                        <option value="Bug Report (25 pts)">Bug Report (25 pts)</option>
+                        <option value="Feature Suggestion Accepted (60 pts)">Feature Suggestion Accepted (60 pts)</option>
+                        <option value="Customer Referral (30 pts)">Customer Referral (30 pts)</option>
+                        <option value="CUSTOM">Custom Points (+/-)</option>
+                    </select>
+                </div>
+                <div id="custom-points-wrapper" class="hidden">
+                    <label class="block text-gray-300 font-medium mb-1">Custom Points Value</label>
+                    <input type="number" id="point-custom-value" placeholder="e.g. 50 or -10" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">Notes / Description</label>
+                    <input type="text" id="point-notes" placeholder="e.g. Day 5 Shrike FI GPIO Driver module" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="flex justify-end space-x-3 pt-3 border-t border-bordercol">
+                    <button type="button" onclick="closeModal('points-modal')" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-medium shadow-lg shadow-blue-500/25">Award & Auto-Rank</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: SUBMIT / EDIT REPO & SOCIAL LINKS -->
+    <div id="repo-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cardbg border border-bordercol rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-bordercol pb-3">
+                <h3 id="repo-modal-title" class="font-bold text-white text-base flex items-center gap-2">
+                    <i class="fa-solid fa-link text-cyan-400"></i> Submit Team / Individual Links
+                </h3>
+                <button onclick="closeModal('repo-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="repo-form" onsubmit="handleRepoSubmit(event)" class="space-y-3.5 text-xs">
+                <input type="hidden" id="repo-edit-id" value="">
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-gray-300 font-medium mb-1">Profile Type</label>
+                        <select id="repo-scope-select" onchange="toggleRepoScopeFields()" required class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-cyan-500">
+                            <option value="team">Team / Squad</option>
+                            <option value="individual">Individual Fellow</option>
+                        </select>
+                    </div>
+                    <div id="repo-team-wrapper">
+                        <label class="block text-gray-300 font-medium mb-1">Select Squad</label>
+                        <select id="repo-team-select" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-cyan-500">
+                            <option value="Team 1">Team 1 (SM: Raksha Chourasiya)</option>
+                            <option value="Team 2">Team 2 (SM: Devesh Kumar Shivam)</option>
+                            <option value="Team 3">Team 3 (SM: Khushali Kolhe)</option>
+                            <option value="Team 4">Team 4 (SM: Aishwarya Sonwane)</option>
+                            <option value="Team 5">Team 5 (SM: Mansi Ahirwar)</option>
+                            <option value="Team 6">Team 6 (SM: Priya Ahirwar)</option>
+                        </select>
+                    </div>
+                    <div id="repo-individual-wrapper" class="hidden">
+                        <label class="block text-gray-300 font-medium mb-1">Select Fellow</label>
+                        <select id="repo-fellow-select" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-purple-500">
+                            <!-- Populated dynamically by JS -->
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">Project / Portfolio Title</label>
+                    <input type="text" id="repo-project-name" required placeholder="e.g. Shrike FI Sensor Node or Edge AI Portfolio" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-cyan-500">
+                </div>
+
+                <div class="border-t border-bordercol pt-3 space-y-2.5">
+                    <div class="text-[11px] font-semibold text-cyan-400 uppercase tracking-wider">Platform Links (Add at least one)</div>
+
+                    <div>
+                        <label class="block text-gray-300 font-medium mb-1 flex items-center gap-1.5">
+                            <i class="fa-brands fa-github text-gray-200"></i> GitHub URL
+                        </label>
+                        <input type="url" id="repo-github-url" placeholder="https://github.com/username-or-team/repo" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-300 font-medium mb-1 flex items-center gap-1.5">
+                            <i class="fa-brands fa-linkedin text-sky-400"></i> LinkedIn URL
+                        </label>
+                        <input type="url" id="repo-linkedin-url" placeholder="https://www.linkedin.com/in/username" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-300 font-medium mb-1 flex items-center gap-1.5">
+                            <i class="fa-brands fa-instagram text-pink-400"></i> Instagram URL
+                        </label>
+                        <input type="url" id="repo-instagram-url" placeholder="https://www.instagram.com/username" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-white focus:outline-none focus:border-pink-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-300 font-medium mb-1 flex items-center gap-1.5">
+                            <i class="fa-brands fa-youtube text-rose-500"></i> YouTube (YT) URL
+                        </label>
+                        <input type="url" id="repo-youtube-url" placeholder="https://www.youtube.com/@channel" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-white focus:outline-none focus:border-rose-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-300 font-medium mb-1 flex items-center gap-1.5">
+                            <span class="inline-flex items-center justify-center w-3.5 h-3.5 text-white font-bold">𝕏</span> X (Twitter) URL
+                        </label>
+                        <input type="url" id="repo-x-url" placeholder="https://x.com/username" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-white focus:outline-none focus:border-gray-400">
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-3 border-t border-bordercol">
+                    <button type="button" onclick="closeModal('repo-modal')" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl font-medium shadow-lg shadow-cyan-500/25">Save Links</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: SUBMIT DAILY REPORT / DSM -->
+    <div id="report-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cardbg border border-bordercol rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-bordercol pb-3">
+                <h3 class="font-bold text-white text-base">Log Daily Progress & DSM Report</h3>
+                <button onclick="closeModal('report-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="report-form" onsubmit="handleReportSubmit(event)" class="space-y-4 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-gray-300 font-medium mb-1">Squad</label>
+                        <select id="report-team" required class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-blue-500">
+                            <option value="Team 1">Team 1 (Raksha)</option>
+                            <option value="Team 2">Team 2 (Devesh)</option>
+                            <option value="Team 3">Team 3 (Khushali)</option>
+                            <option value="Team 4">Team 4 (Aishwarya)</option>
+                            <option value="Team 5">Team 5 (Mansi)</option>
+                            <option value="Team 6">Team 6 (Priya)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 font-medium mb-1">Day / Phase</label>
+                        <select id="report-cycle" required class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-blue-500">
+                            <option value="Day 1">Day 1: Linux + C Programming</option>
+                            <option value="Day 2">Day 2: C++ and OOP</option>
+                            <option value="Day 3">Day 3: Modern C++ for Edge AI</option>
+                            <option value="Day 4">Day 4: Mathematics for AI/ML/DL/NLP</option>
+                            <option value="Day 5">Day 5: Shrike FI GPIO</option>
+                            <option value="Day 6">Day 6: Communication Protocols</option>
+                            <option value="Day 7">Day 7: Embedded Application Integration</option>
+                            <option value="Day 8">Day 8: Python + pytest</option>
+                            <option value="Day 9">Day 9: Machine Learning Fundamentals</option>
+                            <option value="Day 10">Day 10: Machine Learning Implementation</option>
+                            <option value="Day 11">Day 11: Deep Learning</option>
+                            <option value="Day 12">Day 12: NLP + Computer Vision</option>
+                            <option value="Day 13">Day 13: Edge AI + TinyML</option>
+                            <option value="Day 14">Day 14: Final Integrated Project</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">Work Completed</label>
+                    <textarea id="report-work" rows="2" required placeholder="Summarize completed daily milestones..." class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">Blockers / Challenges</label>
+                    <textarea id="report-blockers" rows="2" required placeholder="Any hardware, CMake, or compilation blockers..." class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">Next Day Plan</label>
+                    <textarea id="report-next" rows="2" required placeholder="Goals for next day..." class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+                <div class="flex justify-end space-x-3 pt-3 border-t border-bordercol">
+                    <button type="button" onclick="closeModal('report-modal')" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-medium shadow-lg shadow-blue-500/25">Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: POST LINKEDIN / INSTAGRAM UPDATE -->
+    <div id="social-update-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cardbg border border-bordercol rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-bordercol pb-3">
+                <h3 class="font-bold text-white text-base flex items-center gap-2">
+                    <i class="fa-solid fa-share-nodes text-cyan-400"></i> Add LinkedIn / Instagram Update
+                </h3>
+                <button onclick="closeModal('social-update-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="social-update-form" onsubmit="handleSocialUpdateSubmit(event)" class="space-y-3.5 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-gray-300 font-medium mb-1">Platform</label>
+                        <select id="social-platform-select" required class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-cyan-500">
+                            <option value="linkedin">LinkedIn</option>
+                            <option value="instagram">Instagram</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 font-medium mb-1">Posted By (Squad / Fellow)</label>
+                        <select id="social-author-select" required class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-cyan-500">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">Post Headline / Title</label>
+                    <input type="text" id="social-post-title" required placeholder="e.g. Day 5 Shrike FI GPIO Demo Reel" class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">Post / Reel URL</label>
+                    <input type="url" id="social-post-url" required placeholder="https://www.linkedin.com/posts/... or https://www.instagram.com/reel/..." class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">Caption / Update Summary</label>
+                    <textarea id="social-post-content" rows="3" required placeholder="Paste LinkedIn post text or Instagram caption..." class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-cyan-500"></textarea>
+                </div>
+                <div class="flex justify-end space-x-3 pt-3 border-t border-bordercol">
+                    <button type="button" onclick="closeModal('social-update-modal')" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-medium shadow-lg shadow-blue-500/25">Publish to Announcements</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: FEED SOURCE SETTINGS (LINKEDIN & INSTAGRAM) -->
+    <div id="feed-config-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cardbg border border-bordercol rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-bordercol pb-3">
+                <h3 class="font-bold text-white text-base flex items-center gap-2">
+                    <i class="fa-solid fa-rss text-cyan-400"></i> LinkedIn &amp; Instagram Feed Sources
+                </h3>
+                <button onclick="closeModal('feed-config-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="feed-config-form" onsubmit="handleFeedConfigSave(event)" class="space-y-3.5 text-xs">
+                <p class="text-gray-400 leading-relaxed">
+                    Updates are automatically pulled from all LinkedIn &amp; Instagram links in <strong class="text-gray-200">Repositories Tracker</strong>. You can also connect official profile URLs or public JSON/RSS-to-JSON feed endpoints below for live fetching.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-gray-300 font-medium mb-1 flex items-center gap-1.5">
+                            <i class="fa-brands fa-linkedin text-sky-400"></i> Official LinkedIn Page URL
+                        </label>
+                        <input type="url" id="config-linkedin-page" placeholder="https://www.linkedin.com/company/..." class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-gray-300 font-medium mb-1 flex items-center gap-1.5">
+                            <i class="fa-brands fa-instagram text-pink-400"></i> Official Instagram Profile URL
+                        </label>
+                        <input type="url" id="config-instagram-page" placeholder="https://www.instagram.com/..." class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-white focus:outline-none focus:border-pink-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">LinkedIn JSON / RSS-to-JSON Feed URL (Optional)</label>
+                    <input type="url" id="config-linkedin-feed" placeholder="https://api.rss2json.com/v1/api.json?rss_url=..." class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="block text-gray-300 font-medium mb-1">Instagram JSON / RSS-to-JSON Feed URL (Optional)</label>
+                    <input type="url" id="config-instagram-feed" placeholder="https://api.rss2json.com/v1/api.json?rss_url=..." class="w-full bg-gray-900 border border-bordercol rounded-xl px-3 py-2 text-white focus:outline-none focus:border-pink-500">
+                </div>
+                <div class="flex justify-end space-x-3 pt-3 border-t border-bordercol">
+                    <button type="button" onclick="closeModal('feed-config-modal')" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl font-medium shadow-lg shadow-cyan-500/25">Save &amp; Fetch Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application JavaScript -->
+    <script>
+        // 14-Day Curriculum Data
+        const dailyCurriculum = [
+            {
+                day: "Day 1",
+                phase: "foundation",
+                tag: "Systems & C",
+                badgeColor: "text-cyan-400 bg-cyan-950 border-cyan-900",
+                title: "Linux + C Programming",
+                topics: "Linux toolchain, digital fundamentals, C syntax, functions, arrays, strings, pointers, structures, memory and bitwise operations."
+            },
+            {
+                day: "Day 2",
+                phase: "foundation",
+                tag: "OOP",
+                badgeColor: "text-blue-400 bg-blue-950 border-blue-900",
+                title: "C++ and OOP",
+                topics: "Classes, objects, encapsulation, abstraction, inheritance, polymorphism, constructors and destructors."
+            },
+            {
+                day: "Day 3",
+                phase: "foundation",
+                tag: "Modern C++",
+                badgeColor: "text-indigo-400 bg-indigo-950 border-indigo-900",
+                title: "Modern C++ for Edge AI",
+                topics: "RAII, smart pointers, STL containers, algorithms, iterators, templates, resource management and performance optimization."
+            },
+            {
+                day: "Day 4",
+                phase: "foundation",
+                tag: "Mathematics",
+                badgeColor: "text-violet-400 bg-violet-950 border-violet-900",
+                title: "Mathematics for AI/ML/DL/NLP",
+                topics: "Linear algebra, calculus, probability, statistics, optimization, gradients, loss functions, embeddings and evaluation metrics."
+            },
+            {
+                day: "Day 5",
+                phase: "embedded",
+                tag: "Hardware GPIO",
+                badgeColor: "text-emerald-400 bg-emerald-950 border-emerald-900",
+                title: "Shrike FI GPIO",
+                topics: "Board setup, GPIO configuration, digital inputs/outputs, hardware control and debugging."
+            },
+            {
+                day: "Day 6",
+                phase: "embedded",
+                tag: "Protocols",
+                badgeColor: "text-teal-400 bg-teal-950 border-teal-900",
+                title: "Communication Protocols",
+                topics: "UART, I²C, SPI and supported peripheral interfaces."
+            },
+            {
+                day: "Day 7",
+                phase: "embedded",
+                tag: "Integration",
+                badgeColor: "text-sky-400 bg-sky-950 border-sky-900",
+                title: "Embedded Application Integration",
+                topics: "C/C++ drivers, modular architecture, protocol integration and hardware debugging."
+            },
+            {
+                day: "Day 8",
+                phase: "embedded",
+                tag: "Verification",
+                badgeColor: "text-amber-400 bg-amber-950 border-amber-900",
+                title: "Python + pytest",
+                topics: "Test cases, assertions, fixtures, C/C++ executable testing, hardware test automation and test reports."
+            },
+            {
+                day: "Day 9",
+                phase: "ai",
+                tag: "ML Core",
+                badgeColor: "text-orange-400 bg-orange-950 border-orange-900",
+                title: "Machine Learning Fundamentals",
+                topics: "Data preparation, feature extraction, classification, regression and model evaluation."
+            },
+            {
+                day: "Day 10",
+                phase: "ai",
+                tag: "ML in C++",
+                badgeColor: "text-rose-400 bg-rose-950 border-rose-900",
+                title: "Machine Learning Implementation",
+                topics: "Algorithm implementation in C++, validation, overfitting and model performance."
+            },
+            {
+                day: "Day 11",
+                phase: "ai",
+                tag: "Deep Learning",
+                badgeColor: "text-pink-400 bg-pink-950 border-pink-900",
+                title: "Deep Learning",
+                topics: "Neural networks, tensors, activation functions, loss functions, gradients and backpropagation concepts."
+            },
+            {
+                day: "Day 12",
+                phase: "ai",
+                tag: "NLP & Vision",
+                badgeColor: "text-fuchsia-400 bg-fuchsia-950 border-fuchsia-900",
+                title: "NLP + Computer Vision",
+                topics: "Text preprocessing, tokenization, vector representations, image processing and model experiments."
+            },
+            {
+                day: "Day 13",
+                phase: "ai",
+                tag: "Edge AI / TinyML",
+                badgeColor: "text-purple-400 bg-purple-950 border-purple-900",
+                title: "Edge AI + TinyML",
+                topics: "Model conversion, quantization, inference optimization and deployment on a compatible target."
+            },
+            {
+                day: "Day 14",
+                phase: "ai",
+                tag: "Capstone",
+                badgeColor: "text-cyan-300 bg-cyan-950 border-cyan-700",
+                title: "Final Integrated Project",
+                topics: "Hardware integration, C++ AI inference, pytest validation, performance measurements, documentation and final demonstration."
+            }
+        ];
+
+        // Roster and Initial State Data for 6 Squads (25 Unique Fellows)
+        const initialTeams = [
+            {
+                name: "Team 1",
+                scrumMaster: "Raksha Chourasiya",
+                members: ["Pranshu Rahangdale", "Deepak Tomar", "Muskan Katre"]
+            },
+            {
+                name: "Team 2",
+                scrumMaster: "Devesh Kumar Shivam (Associate)",
+                members: ["Hassim", "Chakit Rahangdale", "Kajal Patle (Associate)"]
+            },
+            {
+                name: "Team 3",
+                scrumMaster: "Khushali Kolhe (Project Owner)",
+                members: ["Muskan Goswami", "Sohan Talodiya", "Karan Kushwah"]
+            },
+            {
+                name: "Team 4",
+                scrumMaster: "Aishwarya Sonwane",
+                members: ["Aaditya Kumar", "Gopal Shilpi", "Sourabh Bisen"]
+            },
+            {
+                name: "Team 5",
+                scrumMaster: "Mansi Ahirwar",
+                members: ["Janvi Mathankar", "Anshu Baghel", "Ayush Rathore"]
+            },
+            {
+                name: "Team 6",
+                scrumMaster: "Priya Ahirwar",
+                members: ["Mahima Barpete (Integrator)", "Om Bhade", "Tanmay Mohanty", "Himanshu Solanki"]
+            }
+        ];
+
+        // 25 Active Fellows List — All members start from 0 points
+        let studentsData = [
+            { name: "Khushali Kolhe", team: "Team 3", points: 0, activities: 0 },
+            { name: "Devesh Kumar Shivam", team: "Team 2", points: 0, activities: 0 },
+            { name: "Raksha Chourasiya", team: "Team 1", points: 0, activities: 0 },
+            { name: "Kajal Patle", team: "Team 2", points: 0, activities: 0 },
+            { name: "Aishwarya Sonwane", team: "Team 4", points: 0, activities: 0 },
+            { name: "Muskan Goswami", team: "Team 3", points: 0, activities: 0 },
+            { name: "Priya Ahirwar", team: "Team 6", points: 0, activities: 0 },
+            { name: "Mansi Ahirwar", team: "Team 5", points: 0, activities: 0 },
+            { name: "Ayush Rathore", team: "Team 5", points: 0, activities: 0 },
+            { name: "Tanmay Mohanty", team: "Team 6", points: 0, activities: 0 },
+            { name: "Mahima Barpete", team: "Team 6", points: 0, activities: 0 },
+            { name: "Pranshu Rahangdale", team: "Team 1", points: 0, activities: 0 },
+            { name: "Deepak Tomar", team: "Team 1", points: 0, activities: 0 },
+            { name: "Muskan Katre", team: "Team 1", points: 0, activities: 0 },
+            { name: "Sourabh Bisen", team: "Team 4", points: 0, activities: 0 },
+            { name: "Aaditya Kumar", team: "Team 4", points: 0, activities: 0 },
+            { name: "Chakit Rahangdale", team: "Team 2", points: 0, activities: 0 },
+            { name: "Sohan Talodiya", team: "Team 3", points: 0, activities: 0 },
+            { name: "Janvi Mathankar", team: "Team 5", points: 0, activities: 0 },
+            { name: "Himanshu Solanki", team: "Team 6", points: 0, activities: 0 },
+            { name: "Om Bhade", team: "Team 6", points: 0, activities: 0 },
+            { name: "Anshu Baghel", team: "Team 5", points: 0, activities: 0 },
+            { name: "Hassim", team: "Team 2", points: 0, activities: 0 },
+            { name: "Karan Kushwah", team: "Team 3", points: 0, activities: 0 },
+            { name: "Gopal Shilpi", team: "Team 4", points: 0, activities: 0 }
+        ];
+
+        let pointsLog = [];
+        let lastRankDeltas = {};
+        let lastUpdatedFellow = null;
+
+        let reposData = [
+            {
+                id: "team-1",
+                scope: "team",
+                team: "Team 1",
+                ownerName: "Team 1",
+                project: "Shrike FI GPIO Controller",
+                links: {
+                    github: "https://github.com/Cohart2026/team1-gpio",
+                    linkedin: "",
+                    instagram: "",
+                    youtube: "",
+                    x: ""
+                },
+                status: "Verified"
+            },
+            {
+                id: "team-2",
+                scope: "team",
+                team: "Team 2",
+                ownerName: "Team 2",
+                project: "Edge AI Sensor Node",
+                links: {
+                    github: "https://github.com/Cohart2026/team2-sensor",
+                    linkedin: "",
+                    instagram: "",
+                    youtube: "",
+                    x: ""
+                },
+                status: "Verified"
+            },
+            {
+                id: "team-3",
+                scope: "team",
+                team: "Team 3",
+                ownerName: "Team 3",
+                project: "UART Serial Communication",
+                links: {
+                    github: "https://github.com/Cohart2026/team3-uart",
+                    linkedin: "",
+                    instagram: "",
+                    youtube: "",
+                    x: ""
+                },
+                status: "Verified"
+            },
+            {
+                id: "team-4",
+                scope: "team",
+                team: "Team 4",
+                ownerName: "Team 4",
+                project: "Embedded C Motor Control",
+                links: {
+                    github: "https://github.com/Cohart2026/team4-motor",
+                    linkedin: "",
+                    instagram: "",
+                    youtube: "",
+                    x: ""
+                },
+                status: "Pending Review"
+            },
+            {
+                id: "team-5",
+                scope: "team",
+                team: "Team 5",
+                ownerName: "Team 5",
+                project: "Linux Kernel Module Logger",
+                links: {
+                    github: "https://github.com/Cohart2026/team5-kernel",
+                    linkedin: "",
+                    instagram: "",
+                    youtube: "",
+                    x: ""
+                },
+                status: "Verified"
+            },
+            {
+                id: "team-6",
+                scope: "team",
+                team: "Team 6",
+                ownerName: "Team 6",
+                project: "I2C Temperature Monitor",
+                links: {
+                    github: "https://github.com/Cohart2026/team6-i2c",
+                    linkedin: "",
+                    instagram: "",
+                    youtube: "",
+                    x: ""
+                },
+                status: "Pending Review"
+            }
+        ];
+
+        const coreGuidelinesData = [
+            {
+                id: "guide-1",
+                type: "guideline",
+                icon: "fa-solid fa-code-commit",
+                iconBg: "bg-blue-600/20 text-blue-400",
+                title: "GitHub / GitLab Repository Submissions Active",
+                content: "All 6 squads must push their embedded C/C++ and Edge AI code to respective repositories. Verified repos earn 70 points per project.",
+                author: "Cohart Guideline",
+                date: "Active"
+            },
+            {
+                id: "guide-2",
+                type: "guideline",
+                icon: "fa-solid fa-video",
+                iconBg: "bg-emerald-600/20 text-emerald-400",
+                title: "Shrike FI Group Media & Introductory Reels",
+                content: "Project Owner Khushali Kolhe, Integrator Mahima Barpete, and Associates Kajal Patle & Devesh Kumar Shivam are coordinating official assets and integration.",
+                author: "Cohart Guideline",
+                date: "Active"
+            },
+            {
+                id: "guide-3",
+                type: "guideline",
+                icon: "fa-solid fa-clipboard-list",
+                iconBg: "bg-amber-600/20 text-amber-400",
+                title: "Daily StandUp & Progress Syncs",
+                content: "Scrum Masters must sync each day with Project Owner to report blockers, pytest validation status, and documentation progress across repositories.",
+                author: "Cohart Guideline",
+                date: "Active"
+            }
+        ];
+
+        let socialUpdatesData = [
+            {
+                id: "soc-li-1",
+                platform: "linkedin",
+                author: "Internal-Internship-Cohart2026 • VITS Bhopal",
+                title: "14-Day Edge AI & Shrike FI Fellowship Kickoff",
+                content: "25 fellows across 6 squads have kicked off the 14-Day Edge AI Fellowship led by Prof. Ajay Shrivastava at VITS Bhopal—covering Linux, C/C++, Shrike FI GPIO, pytest, and TinyML deployment.",
+                url: "https://www.linkedin.com",
+                date: "Cohort Official",
+                source: "official"
+            },
+            {
+                id: "soc-ig-1",
+                platform: "instagram",
+                author: "Shrike FI Media Team • Khushali, Mahima, Kajal & Devesh",
+                title: "Introductory Reels & Squad Lab Highlights",
+                content: "Behind-the-scenes clips and introductory reels from our 6 squads setting up Linux toolchains, embedded C drivers, and Shrike FI hardware boards.",
+                url: "https://www.instagram.com",
+                date: "Cohort Official",
+                source: "official"
+            }
+        ];
+
+        let feedConfig = {
+            linkedinPage: "https://www.linkedin.com",
+            instagramPage: "https://www.instagram.com",
+            linkedinFeedUrl: "",
+            instagramFeedUrl: "",
+            lastSynced: null
+        };
+
+        let currentAnnouncementFilter = "all";
+
+        let reportsData = [
+            { cycle: "Day 1", team: "Team 1 (Raksha)", work: "Completed Linux toolchain setup, pointers, structures & bitwise operations.", blockers: "GCC/GDB path configuration resolved.", next: "Start Day 2 C++ and OOP classes & inheritance." },
+            { cycle: "Day 1", team: "Team 3 (Khushali)", work: "Initialized GitLab repository & completed Day 1 C programming exercises.", blockers: "None.", next: "Begin Day 2 C++ encapsulation & polymorphism." },
+            { cycle: "Day 1", team: "Team 4 (Aishwarya)", work: "Reviewed digital fundamentals & Linux memory layout labs.", blockers: "CMake setup verification.", next: "Transition to Day 2 OOP architecture." }
+        ];
+
+        // Local Storage Initialization (Fresh v6 baseline starting at 0 points)
+        function initStorage() {
+            if (localStorage.getItem('coh_students_v6')) studentsData = JSON.parse(localStorage.getItem('coh_students_v6'));
+            if (localStorage.getItem('coh_points_log_v2')) pointsLog = JSON.parse(localStorage.getItem('coh_points_log_v2'));
+            if (localStorage.getItem('coh_repos_v3')) {
+                reposData = JSON.parse(localStorage.getItem('coh_repos_v3'));
+            } else if (localStorage.getItem('coh_repos_v2')) {
+                const legacyRepos = JSON.parse(localStorage.getItem('coh_repos_v2'));
+                reposData = legacyRepos.map((r, i) => ({
+                    id: r.id || `legacy-${i}-${Date.now()}`,
+                    scope: r.scope || "team",
+                    team: r.team || "Team 1",
+                    ownerName: r.ownerName || r.team || "Team 1",
+                    project: r.project || "Project Repository",
+                    links: r.links || {
+                        github: r.url || "",
+                        linkedin: "",
+                        instagram: "",
+                        youtube: "",
+                        x: ""
+                    },
+                    status: r.status || "Pending Review"
+                }));
+            }
+            if (localStorage.getItem('coh_reports_v5')) reportsData = JSON.parse(localStorage.getItem('coh_reports_v5'));
+            if (localStorage.getItem('coh_social_updates_v1')) socialUpdatesData = JSON.parse(localStorage.getItem('coh_social_updates_v1'));
+            if (localStorage.getItem('coh_feed_config_v1')) feedConfig = { ...feedConfig, ...JSON.parse(localStorage.getItem('coh_feed_config_v1')) };
+        }
+
+        function saveStorage() {
+            localStorage.setItem('coh_students_v6', JSON.stringify(studentsData));
+            localStorage.setItem('coh_points_log_v2', JSON.stringify(pointsLog));
+            localStorage.setItem('coh_repos_v3', JSON.stringify(reposData));
+            localStorage.setItem('coh_reports_v5', JSON.stringify(reportsData));
+            localStorage.setItem('coh_social_updates_v1', JSON.stringify(socialUpdatesData));
+            localStorage.setItem('coh_feed_config_v1', JSON.stringify(feedConfig));
+        }
+
+        // Compute competition ranks (equal points share the same rank)
+        function computeRankedStudents() {
+            const byPoints = [...studentsData].sort((a, b) => {
+                if (b.points !== a.points) return b.points - a.points;
+                return a.name.localeCompare(b.name);
+            });
+
+            let currentRank = 1;
+            return byPoints.map((s, idx) => {
+                if (idx > 0 && s.points < byPoints[idx - 1].points) {
+                    currentRank = idx + 1;
+                }
+                return { ...s, rank: currentRank };
+            });
+        }
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(el => {
+                el.classList.remove('bg-blue-600/10', 'text-blue-400', 'border', 'border-blue-500/30');
+                el.classList.add('text-gray-400');
+            });
+
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('nav-' + tabId);
+            activeBtn.classList.add('bg-blue-600/10', 'text-blue-400', 'border', 'border-blue-500/30');
+            activeBtn.classList.remove('text-gray-400');
+        }
+
+        function renderAll() {
+            syncSocialLinksFromTracker(false);
+            renderAnnouncementsFeed();
+            renderTeams();
+            renderCurriculum();
+            renderLeaderboard();
+            renderPointsLog();
+            renderRepos();
+            renderReports();
+            populateDropdowns();
+            updateStats();
+        }
+
+        function updateStats() {
+            const totalPts = studentsData.reduce((acc, curr) => acc + curr.points, 0);
+            document.getElementById('stat-total-points').innerText = totalPts.toLocaleString();
+            document.getElementById('stat-total-fellows').innerText = studentsData.length;
+            const squadsEl = document.getElementById('stat-total-squads');
+            if (squadsEl) squadsEl.innerText = initialTeams.length;
+            const teamsCountEl = document.getElementById('teams-fellow-count');
+            if (teamsCountEl) teamsCountEl.innerText = studentsData.length;
+        }
+
+        // Teams & Rosters Filtering
+        function filterTeams() {
+            renderTeams();
+        }
+
+        function resetTeamsFilters() {
+            document.getElementById('team-filter').value = 'all';
+            document.getElementById('team-member-search').value = '';
+            renderTeams();
+        }
+
+        function renderTeams() {
+            const grid = document.getElementById('teams-grid');
+            const teamFilter = document.getElementById('team-filter').value;
+            const query = (document.getElementById('team-member-search')?.value || '').trim().toLowerCase();
+
+            const filtered = initialTeams.filter(t => {
+                const matchesSquad = teamFilter === 'all' || t.name === teamFilter;
+                if (!matchesSquad) return false;
+                if (!query) return true;
+                const matchesName = t.name.toLowerCase().includes(query);
+                const matchesSM = t.scrumMaster.toLowerCase().includes(query);
+                const matchesMember = t.members.some(m => m.toLowerCase().includes(query));
+                return matchesName || matchesSM || matchesMember;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-cardbg border border-bordercol p-8 rounded-2xl text-center text-xs text-gray-400">No squads or fellows match your filter.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(t => {
+                const totalMembers = 1 + t.members.length;
+                const memberListHtml = t.members.length > 0
+                    ? t.members.map(m => {
+                        const highlight = query && m.toLowerCase().includes(query) ? 'text-cyan-300 font-semibold' : '';
+                        return `<li class="flex items-center gap-1.5 ${highlight}"><i class="fa-solid fa-circle text-[4px] text-cyan-500"></i> ${m}</li>`;
+                    }).join('')
+                    : `<li class="text-gray-500 italic">No additional members assigned</li>`;
+
+                return `
+                    <div class="bg-cardbg border border-bordercol p-5 rounded-2xl flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs uppercase font-bold text-cyan-400 bg-cyan-950 px-2.5 py-1 rounded-lg border border-cyan-900">${t.name}</span>
+                                <span class="text-xs text-gray-400">${totalMembers} ${totalMembers === 1 ? 'Member' : 'Members'}</span>
+                            </div>
+                            <h4 class="text-sm font-semibold text-white mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-user-shield text-amber-400"></i> SM: ${t.scrumMaster}
+                            </h4>
+                            <div class="space-y-1 mt-3">
+                                <span class="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Squad Fellows:</span>
+                                <ul class="text-xs text-gray-300 space-y-1 pl-2">
+                                    ${memberListHtml}
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="pt-3 border-t border-bordercol flex items-center justify-between text-xs text-gray-400">
+                            <span>Shrike FI Ready</span>
+                            <span class="text-emerald-400"><i class="fa-solid fa-circle-check"></i> Active</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Curriculum Filtering
+        function filterCurriculum() {
+            renderCurriculum();
+        }
+
+        function resetCurriculumFilters() {
+            document.getElementById('day-phase-filter').value = 'all';
+            document.getElementById('curriculum-search').value = '';
+            renderCurriculum();
+        }
+
+        function renderCurriculum() {
+            const grid = document.getElementById('curriculum-grid');
+            const phaseFilter = document.getElementById('day-phase-filter').value;
+            const query = (document.getElementById('curriculum-search')?.value || '').trim().toLowerCase();
+
+            const filtered = dailyCurriculum.filter(w => {
+                const matchesPhase = phaseFilter === 'all' || w.phase === phaseFilter;
+                if (!matchesPhase) return false;
+                if (!query) return true;
+                return (
+                    w.day.toLowerCase().includes(query) ||
+                    w.tag.toLowerCase().includes(query) ||
+                    w.title.toLowerCase().includes(query) ||
+                    w.topics.toLowerCase().includes(query)
+                );
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-cardbg border border-bordercol p-8 rounded-2xl text-center text-xs text-gray-400">No curriculum days match your filter.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(w => `
+                <div class="bg-cardbg border border-bordercol hover:border-cyan-800/70 transition p-5 rounded-2xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs uppercase tracking-wider font-semibold px-3 py-1 rounded-full border ${w.badgeColor}">🔹 ${w.day}</span>
+                        <span class="text-[11px] font-medium text-gray-400 bg-gray-900 px-2.5 py-0.5 rounded-lg border border-bordercol">${w.tag}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white">${w.title}</h3>
+                    <p class="text-xs text-gray-300 leading-relaxed">${w.topics}</p>
+                </div>
+            `).join('');
+        }
+
+        // Leaderboard Filtering, Sorting & Rendering
+        function resetLeaderboardFilters() {
+            document.getElementById('leaderboard-search').value = '';
+            document.getElementById('leaderboard-team-filter').value = 'all';
+            document.getElementById('leaderboard-status-filter').value = 'all';
+            document.getElementById('leaderboard-sort').value = 'rank-asc';
+            renderLeaderboard();
+        }
+
+        function renderLeaderboard() {
+            const rankedList = computeRankedStudents();
+
+            const query = (document.getElementById('leaderboard-search')?.value || '').trim().toLowerCase();
+            const teamFilter = document.getElementById('leaderboard-team-filter')?.value || 'all';
+            const statusFilter = document.getElementById('leaderboard-status-filter')?.value || 'all';
+            const sortOption = document.getElementById('leaderboard-sort')?.value || 'rank-asc';
+
+            let visibleList = rankedList.filter(s => {
+                if (query && !s.name.toLowerCase().includes(query) && !s.team.toLowerCase().includes(query)) {
+                    return false;
+                }
+                if (teamFilter !== 'all' && s.team !== teamFilter) {
+                    return false;
+                }
+                if (statusFilter === 'eligible' && s.points < 250) return false;
+                if (statusFilter === 'below' && s.points >= 250) return false;
+                if (statusFilter === 'scored' && s.points <= 0) return false;
+                if (statusFilter === 'zero' && s.points !== 0) return false;
+                return true;
+            });
+
+            if (sortOption === 'points-asc') {
+                visibleList.sort((a, b) => a.points - b.points || a.name.localeCompare(b.name));
+            } else if (sortOption === 'name-asc') {
+                visibleList.sort((a, b) => a.name.localeCompare(b.name));
+            } else if (sortOption === 'team-asc') {
+                visibleList.sort((a, b) => a.team.localeCompare(b.team) || a.rank - b.rank);
+            }
+
+            const countBadge = document.getElementById('leaderboard-filter-count');
+            if (countBadge) {
+                countBadge.innerText = `Showing ${visibleList.length} of ${rankedList.length}`;
+            }
+
+            const tbody = document.getElementById('leaderboard-tbody');
+            if (visibleList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-gray-400">No fellows match your selected filters.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = visibleList.map(s => {
+                const rank = s.rank;
+                const meetsThreshold = s.points >= 250;
+                const delta = lastRankDeltas[s.name] || 0;
+                const isUpdated = lastUpdatedFellow === s.name;
+
+                let rankBadge = `<span class="font-mono font-bold text-gray-400">#${rank}</span>`;
+                if (s.points > 0 && rank === 1) {
+                    rankBadge = `<span class="bg-amber-500/20 text-amber-400 border border-amber-500/40 px-2 py-0.5 rounded-md font-bold">#1</span>`;
+                } else if (s.points > 0 && rank === 2) {
+                    rankBadge = `<span class="bg-gray-300/20 text-gray-200 border border-gray-400/40 px-2 py-0.5 rounded-md font-bold">#2</span>`;
+                } else if (s.points > 0 && rank === 3) {
+                    rankBadge = `<span class="bg-amber-700/20 text-amber-500 border border-amber-700/40 px-2 py-0.5 rounded-md font-bold">#3</span>`;
+                }
+
+                let deltaBadge = '';
+                if (delta > 0) {
+                    deltaBadge = `<span class="ml-1.5 text-[10px] font-bold text-emerald-400 bg-emerald-950/90 border border-emerald-800 px-1.5 py-0.5 rounded">▲ +${delta}</span>`;
+                } else if (delta < 0) {
+                    deltaBadge = `<span class="ml-1.5 text-[10px] font-bold text-rose-400 bg-rose-950/90 border border-rose-800 px-1.5 py-0.5 rounded">▼ ${delta}</span>`;
+                }
+
+                const escapedName = s.name.replace(/'/g, "\'");
+
+                return `
+                    <tr class="hover:bg-gray-900/40 transition ${isUpdated ? 'rank-updated-row bg-cyan-950/25' : ''}">
+                        <td class="p-4 whitespace-nowrap">${rankBadge}${deltaBadge}</td>
+                        <td class="p-4 font-semibold text-white">${s.name}</td>
+                        <td class="p-4 text-gray-400">${s.team}</td>
+                        <td class="p-4 text-center text-gray-300">${s.activities} logs</td>
+                        <td class="p-4 text-right font-mono font-bold text-cyan-400 text-sm">${s.points} pts</td>
+                        <td class="p-4 text-center">
+                            ${meetsThreshold ? 
+                                '<span class="px-2.5 py-1 bg-emerald-950 text-emerald-400 border border-emerald-900 rounded-lg text-[11px] font-medium"><i class="fa-solid fa-check"></i> Eligible (≥250)</span>' : 
+                                '<span class="px-2.5 py-1 bg-rose-950 text-rose-400 border border-rose-900 rounded-lg text-[11px] font-medium"><i class="fa-solid fa-triangle-exclamation"></i> Below Threshold</span>'
+                            }
+                        </td>
+                        <td class="p-4 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="quickAwardPoints('${escapedName}', 30, 'Quick Docs/Support (+30)')" class="px-2 py-1 bg-gray-800 hover:bg-gray-700 text-cyan-400 border border-bordercol rounded-lg text-[11px] font-mono font-semibold transition" title="Quick add +30 pts">+30</button>
+                                <button onclick="quickAwardPoints('${escapedName}', 70, 'GitHub Project (+70)')" class="px-2 py-1 bg-gray-800 hover:bg-gray-700 text-emerald-400 border border-bordercol rounded-lg text-[11px] font-mono font-semibold transition" title="Quick add +70 pts">+70</button>
+                                <button onclick="openAddPointsModal('${escapedName}')" class="px-2.5 py-1 bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 rounded-lg text-[11px] font-semibold transition flex items-center gap-1" title="Award activity or custom points">
+                                    <i class="fa-solid fa-plus"></i> Add
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderPointsLog() {
+            const container = document.getElementById('points-log-container');
+            const countEl = document.getElementById('points-log-count');
+            if (!container || !countEl) return;
+
+            countEl.innerText = `${pointsLog.length} logged ${pointsLog.length === 1 ? 'entry' : 'entries'}`;
+
+            if (pointsLog.length === 0) {
+                container.innerHTML = `All members start at 0 points. Use <strong class="text-gray-200">+30</strong>, <strong class="text-gray-200">+70</strong>, or <strong class="text-gray-200">+ Add</strong> on any fellow row to award points and auto-update ranks.`;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="divide-y divide-bordercol">
+                    ${pointsLog.slice(0, 10).map(item => `
+                        <div class="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-md font-mono font-bold text-[11px] ${item.pts >= 0 ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-rose-950 text-rose-400 border border-rose-800'}">
+                                    ${item.pts >= 0 ? '+' + item.pts : item.pts} pts
+                                </span>
+                                <strong class="text-white">${item.name}</strong>
+                                <span class="text-gray-400">• ${item.activity}</span>
+                                ${item.notes ? `<span class="text-gray-500 italic">(${item.notes})</span>` : ''}
+                            </div>
+                            <div class="text-[11px] text-gray-400 font-mono">
+                                Rank #${item.oldRank} → <span class="text-cyan-400 font-bold">#${item.newRank}</span> • Total: ${item.newTotal} pts • ${item.time}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Repositories & Social Links Filtering & Rendering
+        function resetRepoFilters() {
+            document.getElementById('repo-search').value = '';
+            document.getElementById('repo-scope-filter').value = 'all';
+            document.getElementById('repo-team-filter').value = 'all';
+            document.getElementById('repo-platform-filter').value = 'all';
+            document.getElementById('repo-status-filter').value = 'all';
+            renderRepos();
+        }
+
+        function renderRepos() {
+            const grid = document.getElementById('repos-grid');
+            const query = (document.getElementById('repo-search')?.value || '').trim().toLowerCase();
+            const scopeFilter = document.getElementById('repo-scope-filter')?.value || 'all';
+            const teamFilter = document.getElementById('repo-team-filter')?.value || 'all';
+            const platformFilter = document.getElementById('repo-platform-filter')?.value || 'all';
+            const statusFilter = document.getElementById('repo-status-filter')?.value || 'all';
+
+            const filtered = reposData.filter(r => {
+                const links = r.links || { github: r.url || '', linkedin: '', instagram: '', youtube: '', x: '' };
+                if (scopeFilter !== 'all' && r.scope !== scopeFilter) return false;
+                if (teamFilter !== 'all' && r.team !== teamFilter) return false;
+                if (statusFilter !== 'all' && r.status !== statusFilter) return false;
+                if (platformFilter !== 'all' && !(links[platformFilter] && links[platformFilter].trim())) return false;
+                if (query) {
+                    const allUrls = Object.values(links).join(' ');
+                    const haystack = `${r.scope} ${r.ownerName} ${r.team} ${r.project} ${allUrls}`.toLowerCase();
+                    if (!haystack.includes(query)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-cardbg border border-bordercol p-8 rounded-2xl text-center space-y-3">
+                        <p class="text-xs text-gray-400">No individual or team links match your selected filters.</p>
+                        <div class="flex justify-center gap-2">
+                            <button onclick="openRepoModal('individual')" class="bg-purple-600 hover:bg-purple-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+                                <i class="fa-solid fa-user-plus mr-1"></i> Add Individual Links
+                            </button>
+                            <button onclick="openRepoModal('team')" class="bg-cyan-600 hover:bg-cyan-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+                                <i class="fa-solid fa-people-group mr-1"></i> Add Team Links
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const platforms = [
+                {
+                    key: 'github',
+                    label: 'GitHub',
+                    icon: '<i class="fa-brands fa-github"></i>',
+                    activeClass: 'bg-gray-800 hover:bg-gray-700 text-white border-gray-600'
+                },
+                {
+                    key: 'linkedin',
+                    label: 'LinkedIn',
+                    icon: '<i class="fa-brands fa-linkedin text-sky-400"></i>',
+                    activeClass: 'bg-sky-950/70 hover:bg-sky-900/80 text-sky-300 border-sky-800'
+                },
+                {
+                    key: 'instagram',
+                    label: 'Instagram',
+                    icon: '<i class="fa-brands fa-instagram text-pink-400"></i>',
+                    activeClass: 'bg-pink-950/60 hover:bg-pink-900/70 text-pink-300 border-pink-800'
+                },
+                {
+                    key: 'youtube',
+                    label: 'YT',
+                    icon: '<i class="fa-brands fa-youtube text-rose-500"></i>',
+                    activeClass: 'bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border-rose-800'
+                },
+                {
+                    key: 'x',
+                    label: 'X',
+                    icon: '<span class="font-bold text-[11px] leading-none">𝕏</span>',
+                    activeClass: 'bg-slate-800 hover:bg-slate-700 text-gray-100 border-slate-600'
+                }
+            ];
+
+            grid.innerHTML = filtered.map(r => {
+                const links = r.links || { github: r.url || '', linkedin: '', instagram: '', youtube: '', x: '' };
+                const isIndividual = r.scope === 'individual';
+                const scopeBadge = isIndividual
+                    ? `<span class="text-xs font-semibold text-purple-300 bg-purple-950/80 px-2.5 py-1 rounded-lg border border-purple-800"><i class="fa-solid fa-user mr-1"></i> Individual • ${r.team}</span>`
+                    : `<span class="text-xs font-semibold text-blue-400 bg-blue-950 px-2.5 py-1 rounded-lg border border-blue-900"><i class="fa-solid fa-people-group mr-1"></i> ${r.team}</span>`;
+
+                const subtitle = isIndividual
+                    ? `${r.ownerName} • ${r.team}`
+                    : `Squad: ${r.team}`;
+
+                const pillsHtml = platforms.map(p => {
+                    const url = (links[p.key] || '').trim();
+                    if (url) {
+                        return `
+                            <a href="${url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition ${p.activeClass}" title="Open ${p.label}: ${url}">
+                                ${p.icon} <span>${p.label}</span> <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-70"></i>
+                            </a>
+                        `;
+                    }
+                    return `
+                        <button onclick="openRepoModalForEdit('${r.id}', '${p.key}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] text-gray-500 hover:text-gray-300 bg-gray-900/60 hover:bg-gray-800 border border-dashed border-gray-700 transition" title="Add ${p.label} link">
+                            <span>+ ${p.label}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-cardbg border border-bordercol p-5 rounded-2xl flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                ${scopeBadge}
+                                <span class="text-xs ${r.status === 'Verified' ? 'text-emerald-400 bg-emerald-950 border border-emerald-900' : 'text-amber-400 bg-amber-950 border border-amber-900'} px-2.5 py-1 rounded-lg shrink-0">${r.status}</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-white mt-2">${isIndividual ? r.ownerName : r.project}</h4>
+                            <p class="text-xs text-gray-400 mt-0.5">${isIndividual ? r.project : subtitle}</p>
+
+                            <div class="flex flex-wrap gap-1.5 mt-4">
+                                ${pillsHtml}
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-bordercol flex items-center justify-between gap-2">
+                            <button onclick="openRepoModalForEdit('${r.id}')" class="text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 font-medium">
+                                <i class="fa-solid fa-pen-to-square"></i> Edit Links
+                            </button>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="toggleRepoStatus('${r.id}')" class="text-xs text-gray-400 hover:text-white bg-gray-800 px-2.5 py-1 rounded-lg">
+                                    Toggle Status
+                                </button>
+                                <button onclick="deleteRepoEntry('${r.id}')" class="text-xs text-rose-400 hover:text-rose-300 bg-rose-950/40 hover:bg-rose-900/60 px-2 py-1 rounded-lg border border-rose-900/40" title="Remove entry">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Daily Reports Filtering & Rendering
+        function resetReportFilters() {
+            document.getElementById('report-search').value = '';
+            document.getElementById('report-team-filter').value = 'all';
+            document.getElementById('report-day-filter').value = 'all';
+            renderReports();
+        }
+
+        function renderReports() {
+            const tbody = document.getElementById('reports-tbody');
+            const query = (document.getElementById('report-search')?.value || '').trim().toLowerCase();
+            const teamFilter = document.getElementById('report-team-filter')?.value || 'all';
+            const dayFilter = document.getElementById('report-day-filter')?.value || 'all';
+
+            const filtered = reportsData.filter(rep => {
+                if (teamFilter !== 'all' && !rep.team.startsWith(teamFilter)) return false;
+                if (dayFilter !== 'all' && rep.cycle !== dayFilter) return false;
+                if (query) {
+                    const combined = `${rep.cycle} ${rep.team} ${rep.work} ${rep.blockers} ${rep.next}`.toLowerCase();
+                    if (!combined.includes(query)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-gray-400">No daily reports match your selected filters.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(rep => `
+                <tr class="hover:bg-gray-900/40 transition">
+                    <td class="p-4 font-semibold text-cyan-400">${rep.cycle}</td>
+                    <td class="p-4 text-white">${rep.team}</td>
+                    <td class="p-4 text-gray-300">${rep.work}</td>
+                    <td class="p-4 text-rose-400">${rep.blockers}</td>
+                    <td class="p-4 text-emerald-400">${rep.next}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Sync LinkedIn & Instagram updates from Repositories Tracker & External Feed Endpoints
+        function syncSocialLinksFromTracker(updateTimestamp = false) {
+            const trackerGenerated = [];
+            reposData.forEach(r => {
+                const links = r.links || {};
+                const labelOwner = r.scope === 'individual' ? `${r.ownerName} (${r.team})` : `${r.team} • ${r.project}`;
+                if (links.linkedin && links.linkedin.trim()) {
+                    trackerGenerated.push({
+                        id: `tracker-li-${r.id}`,
+                        platform: "linkedin",
+                        author: labelOwner,
+                        title: `${r.ownerName} — LinkedIn Profile / Update`,
+                        content: `Connected LinkedIn feed for ${labelOwner}. Click below to view latest LinkedIn posts and project milestones.`,
+                        url: links.linkedin.trim(),
+                        date: r.status || "Synced",
+                        source: "tracker"
+                    });
+                }
+                if (links.instagram && links.instagram.trim()) {
+                    trackerGenerated.push({
+                        id: `tracker-ig-${r.id}`,
+                        platform: "instagram",
+                        author: labelOwner,
+                        title: `${r.ownerName} — Instagram Reel / Handle`,
+                        content: `Connected Instagram handle for ${labelOwner}. Click below to view latest Instagram reels and hardware demos.`,
+                        url: links.instagram.trim(),
+                        date: r.status || "Synced",
+                        source: "tracker"
+                    });
+                }
+            });
+
+            // Remove stale tracker-generated items and replace with latest from reposData
+            const manualOrExternal = socialUpdatesData.filter(item => item.source !== 'tracker');
+            socialUpdatesData = [...trackerGenerated, ...manualOrExternal];
+
+            if (updateTimestamp) {
+                feedConfig.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+            saveStorage();
+        }
+
+        async function fetchSocialUpdates(showFeedback = true) {
+            const icon = document.getElementById('fetch-social-icon');
+            const btn = document.getElementById('fetch-social-btn');
+            if (icon) icon.classList.add('fa-spin');
+            if (btn) btn.disabled = true;
+
+            syncSocialLinksFromTracker(true);
+            let externalFetchedCount = 0;
+
+            const feedEndpoints = [
+                { platform: 'linkedin', url: (feedConfig.linkedinFeedUrl || '').trim() },
+                { platform: 'instagram', url: (feedConfig.instagramFeedUrl || '').trim() }
+            ].filter(f => f.url.length > 0);
+
+            for (const feed of feedEndpoints) {
+                try {
+                    const res = await fetch(feed.url);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const items = Array.isArray(data) ? data : (data.items || data.posts || []);
+                        items.slice(0, 8).forEach((entry, idx) => {
+                            const postUrl = entry.link || entry.url || entry.permalink || feed.url;
+                            const postTitle = entry.title || `${feed.platform === 'linkedin' ? 'LinkedIn' : 'Instagram'} Update #${idx + 1}`;
+                            const rawDesc = entry.description || entry.content || entry.caption || '';
+                            const cleanDesc = rawDesc.replace(/<[^>]*>/g, '').trim().slice(0, 220) || 'Fetched live update from connected social feed.';
+                            const postId = `ext-${feed.platform}-${btoa(unescape(encodeURIComponent(postUrl))).slice(0, 16)}`;
+
+                            if (!socialUpdatesData.some(u => u.id === postId)) {
+                                socialUpdatesData.unshift({
+                                    id: postId,
+                                    platform: feed.platform,
+                                    author: entry.author || (feed.platform === 'linkedin' ? 'LinkedIn Feed' : 'Instagram Feed'),
+                                    title: postTitle,
+                                    content: cleanDesc,
+                                    url: postUrl,
+                                    date: entry.pubDate ? new Date(entry.pubDate).toLocaleDateString() : 'Live Feed',
+                                    source: 'external'
+                                });
+                                externalFetchedCount++;
+                            }
+                        });
+                    }
+                } catch (err) {
+                    console.warn(`Feed fetch skipped for ${feed.platform}:`, err);
+                }
+            }
+
+            saveStorage();
+            renderAnnouncementsFeed();
+
+            setTimeout(() => {
+                if (icon) icon.classList.remove('fa-spin');
+                if (btn) btn.disabled = false;
+            }, 450);
+
+            if (showFeedback) {
+                const liTotal = socialUpdatesData.filter(u => u.platform === 'linkedin').length;
+                const igTotal = socialUpdatesData.filter(u => u.platform === 'instagram').length;
+                const extraMsg = externalFetchedCount > 0 ? ` (+${externalFetchedCount} new live feed posts)` : '';
+                showToast(`Fetched updates: ${liTotal} LinkedIn & ${igTotal} Instagram items synced${extraMsg}!`);
+            }
+        }
+
+        function setAnnouncementFilter(filterType) {
+            currentAnnouncementFilter = filterType;
+            document.querySelectorAll('.ann-pill').forEach(btn => {
+                btn.classList.remove('bg-cyan-600', 'text-white', 'font-semibold');
+                btn.classList.add('bg-gray-900', 'font-medium');
+            });
+            const activePill = document.getElementById('ann-pill-' + filterType);
+            if (activePill) {
+                activePill.classList.remove('bg-gray-900', 'font-medium');
+                activePill.classList.add('bg-cyan-600', 'text-white', 'font-semibold');
+            }
+            renderAnnouncementsFeed();
+        }
+
+        function renderConnectedSocialHandles() {
+            const container = document.getElementById('connected-social-handles');
+            if (!container) return;
+
+            const handles = [];
+            if (feedConfig.linkedinPage) {
+                handles.push({ platform: 'linkedin', label: 'Official LinkedIn', url: feedConfig.linkedinPage });
+            }
+            if (feedConfig.instagramPage) {
+                handles.push({ platform: 'instagram', label: 'Official Instagram', url: feedConfig.instagramPage });
+            }
+
+            reposData.forEach(r => {
+                const links = r.links || {};
+                if (links.linkedin && links.linkedin.trim()) {
+                    handles.push({ platform: 'linkedin', label: `${r.ownerName}`, url: links.linkedin.trim() });
+                }
+                if (links.instagram && links.instagram.trim()) {
+                    handles.push({ platform: 'instagram', label: `${r.ownerName}`, url: links.instagram.trim() });
+                }
+            });
+
+            container.innerHTML = `
+                <span class="text-gray-500 font-medium mr-1">Connected Handles:</span>
+                ${handles.map(h => h.platform === 'linkedin'
+                    ? `<a href="${h.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-950/70 hover:bg-sky-900 text-sky-300 border border-sky-800/70 transition"><i class="fa-brands fa-linkedin text-sky-400"></i> ${h.label}</a>`
+                    : `<a href="${h.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-pink-950/60 hover:bg-pink-900 text-pink-300 border border-pink-800/70 transition"><i class="fa-brands fa-instagram text-pink-400"></i> ${h.label}</a>`
+                ).join('')}
+            `;
+        }
+
+        function renderAnnouncementsFeed() {
+            const listEl = document.getElementById('announcements-feed-list');
+            if (!listEl) return;
+
+            renderConnectedSocialHandles();
+
+            const liUpdates = socialUpdatesData.filter(u => u.platform === 'linkedin');
+            const igUpdates = socialUpdatesData.filter(u => u.platform === 'instagram');
+
+            const countAll = document.getElementById('ann-count-all');
+            const countLi = document.getElementById('ann-count-linkedin');
+            const countIg = document.getElementById('ann-count-instagram');
+            const countGuide = document.getElementById('ann-count-guideline');
+            const statusEl = document.getElementById('social-sync-status');
+
+            if (countAll) countAll.innerText = socialUpdatesData.length + coreGuidelinesData.length;
+            if (countLi) countLi.innerText = liUpdates.length;
+            if (countIg) countIg.innerText = igUpdates.length;
+            if (countGuide) countGuide.innerText = coreGuidelinesData.length;
+            if (statusEl) {
+                const timeText = feedConfig.lastSynced ? ` • Last synced at ${feedConfig.lastSynced}` : '';
+                statusEl.innerText = `Auto-fetching ${liUpdates.length} LinkedIn & ${igUpdates.length} Instagram updates${timeText}`;
+            }
+
+            const query = (document.getElementById('announcement-search')?.value || '').trim().toLowerCase();
+
+            const unifiedItems = [
+                ...socialUpdatesData.map(u => ({ ...u, kind: u.platform })),
+                ...coreGuidelinesData.map(g => ({ ...g, kind: 'guideline' }))
+            ];
+
+            const filtered = unifiedItems.filter(item => {
+                if (currentAnnouncementFilter !== 'all' && item.kind !== currentAnnouncementFilter) return false;
+                if (query) {
+                    const hay = `${item.title} ${item.content} ${item.author || ''} ${item.kind}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="p-6 bg-gray-900/50 border border-bordercol rounded-xl text-center text-xs text-gray-400">No announcements or social updates match your filter.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(item => {
+                if (item.kind === 'linkedin') {
+                    return `
+                        <div class="p-4 bg-gray-900/70 border border-sky-900/50 hover:border-sky-700/70 transition rounded-xl flex items-start justify-between gap-3">
+                            <div class="flex items-start space-x-3">
+                                <div class="bg-sky-600/20 text-sky-400 p-2.5 rounded-lg mt-0.5 shrink-0">
+                                    <i class="fa-brands fa-linkedin text-base"></i>
+                                </div>
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800">LinkedIn</span>
+                                        <span class="text-[11px] text-gray-400 font-medium">${item.author}</span>
+                                        <span class="text-[10px] text-gray-500">• ${item.date}</span>
+                                    </div>
+                                    <h4 class="text-sm font-semibold text-white mt-1">${item.title}</h4>
+                                    <p class="text-xs text-gray-300 mt-1 leading-relaxed">${item.content}</p>
+                                    <div class="mt-2 flex items-center gap-3">
+                                        <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-400 hover:text-sky-300">
+                                            View on LinkedIn <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                                        </a>
+                                        ${item.source !== 'tracker' ? `<button onclick="deleteSocialUpdate('${item.id}')" class="text-[11px] text-gray-500 hover:text-rose-400">Remove</button>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (item.kind === 'instagram') {
+                    return `
+                        <div class="p-4 bg-gray-900/70 border border-pink-900/50 hover:border-pink-700/70 transition rounded-xl flex items-start justify-between gap-3">
+                            <div class="flex items-start space-x-3">
+                                <div class="bg-gradient-to-tr from-amber-500/20 via-pink-600/20 to-purple-600/20 text-pink-400 p-2.5 rounded-lg mt-0.5 shrink-0">
+                                    <i class="fa-brands fa-instagram text-base"></i>
+                                </div>
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-pink-950 text-pink-300 border border-pink-800">Instagram</span>
+                                        <span class="text-[11px] text-gray-400 font-medium">${item.author}</span>
+                                        <span class="text-[10px] text-gray-500">• ${item.date}</span>
+                                    </div>
+                                    <h4 class="text-sm font-semibold text-white mt-1">${item.title}</h4>
+                                    <p class="text-xs text-gray-300 mt-1 leading-relaxed">${item.content}</p>
+                                    <div class="mt-2 flex items-center gap-3">
+                                        <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-pink-400 hover:text-pink-300">
+                                            View on Instagram <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                                        </a>
+                                        ${item.source !== 'tracker' ? `<button onclick="deleteSocialUpdate('${item.id}')" class="text-[11px] text-gray-500 hover:text-rose-400">Remove</button>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="p-4 bg-gray-900/60 border border-bordercol rounded-xl flex items-start space-x-3">
+                        <div class="${item.iconBg} p-2.5 rounded-lg mt-0.5 shrink-0"><i class="${item.icon}"></i></div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-gray-800 text-gray-300 border border-gray-700">Guideline</span>
+                            </div>
+                            <h4 class="text-sm font-semibold text-white mt-1">${item.title}</h4>
+                            <p class="text-xs text-gray-400 mt-1">${item.content}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openSocialUpdateModal() {
+            const authorSelect = document.getElementById('social-author-select');
+            if (authorSelect) {
+                const squadOpts = initialTeams.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+                const fellowOpts = [...studentsData]
+                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .map(s => `<option value="${s.name} (${s.team})">${s.name} (${s.team})</option>`)
+                    .join('');
+                authorSelect.innerHTML = `
+                    <optgroup label="Cohort Official">
+                        <option value="Cohart2026 Official • VITS Bhopal">Cohart2026 Official • VITS Bhopal</option>
+                    </optgroup>
+                    <optgroup label="Squads">
+                        ${squadOpts}
+                    </optgroup>
+                    <optgroup label="Individual Fellows">
+                        ${fellowOpts}
+                    </optgroup>
+                `;
+            }
+            document.getElementById('social-update-modal').classList.remove('hidden');
+        }
+
+        function handleSocialUpdateSubmit(e) {
+            e.preventDefault();
+            const platform = document.getElementById('social-platform-select').value;
+            const author = document.getElementById('social-author-select').value;
+            const title = document.getElementById('social-post-title').value.trim();
+            const url = document.getElementById('social-post-url').value.trim();
+            const content = document.getElementById('social-post-content').value.trim();
+
+            socialUpdatesData.unshift({
+                id: `soc-${Date.now()}`,
+                platform,
+                author,
+                title,
+                content,
+                url,
+                date: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' }),
+                source: 'manual'
+            });
+
+            saveStorage();
+            renderAnnouncementsFeed();
+            closeModal('social-update-modal');
+            document.getElementById('social-update-form').reset();
+            showToast(`${platform === 'linkedin' ? 'LinkedIn' : 'Instagram'} update added to Announcements!`);
+        }
+
+        function deleteSocialUpdate(id) {
+            socialUpdatesData = socialUpdatesData.filter(u => u.id !== id);
+            saveStorage();
+            renderAnnouncementsFeed();
+            showToast('Social update removed.');
+        }
+
+        function openFeedConfigModal() {
+            document.getElementById('config-linkedin-page').value = feedConfig.linkedinPage || '';
+            document.getElementById('config-instagram-page').value = feedConfig.instagramPage || '';
+            document.getElementById('config-linkedin-feed').value = feedConfig.linkedinFeedUrl || '';
+            document.getElementById('config-instagram-feed').value = feedConfig.instagramFeedUrl || '';
+            document.getElementById('feed-config-modal').classList.remove('hidden');
+        }
+
+        function handleFeedConfigSave(e) {
+            e.preventDefault();
+            feedConfig.linkedinPage = document.getElementById('config-linkedin-page').value.trim();
+            feedConfig.instagramPage = document.getElementById('config-instagram-page').value.trim();
+            feedConfig.linkedinFeedUrl = document.getElementById('config-linkedin-feed').value.trim();
+            feedConfig.instagramFeedUrl = document.getElementById('config-instagram-feed').value.trim();
+            saveStorage();
+            closeModal('feed-config-modal');
+            fetchSocialUpdates(true);
+        }
+
+        function populateDropdowns() {
+            const sortedForDropdown = [...studentsData].sort((a, b) => a.name.localeCompare(b.name));
+            const select = document.getElementById('point-fellow-select');
+            if (select) {
+                select.innerHTML = sortedForDropdown.map(s => `<option value="${s.name}">${s.name} (${s.team} • ${s.points} pts)</option>`).join('');
+            }
+            const repoFellowSelect = document.getElementById('repo-fellow-select');
+            if (repoFellowSelect) {
+                repoFellowSelect.innerHTML = sortedForDropdown.map(s => `<option value="${s.name}">${s.name} (${s.team})</option>`).join('');
+            }
+        }
+
+        // Modal Controls
+        function openAddPointsModal(preselectedName) {
+            populateDropdowns();
+            if (preselectedName) {
+                document.getElementById('point-fellow-select').value = preselectedName;
+            }
+            document.getElementById('points-modal').classList.remove('hidden');
+        }
+
+        function toggleCustomPointsInput() {
+            const val = document.getElementById('point-activity-select').value;
+            const wrapper = document.getElementById('custom-points-wrapper');
+            const customInput = document.getElementById('point-custom-value');
+            if (val === 'CUSTOM') {
+                wrapper.classList.remove('hidden');
+                customInput.required = true;
+                customInput.focus();
+            } else {
+                wrapper.classList.add('hidden');
+                customInput.required = false;
+            }
+        }
+
+        function toggleRepoScopeFields() {
+            const scope = document.getElementById('repo-scope-select').value;
+            const teamWrap = document.getElementById('repo-team-wrapper');
+            const indWrap = document.getElementById('repo-individual-wrapper');
+            if (scope === 'individual') {
+                teamWrap.classList.add('hidden');
+                indWrap.classList.remove('hidden');
+            } else {
+                indWrap.classList.add('hidden');
+                teamWrap.classList.remove('hidden');
+            }
+        }
+
+        function openRepoModal(defaultScope = 'team') {
+            populateDropdowns();
+            document.getElementById('repo-form').reset();
+            document.getElementById('repo-edit-id').value = '';
+            document.getElementById('repo-scope-select').value = defaultScope;
+            toggleRepoScopeFields();
+            document.getElementById('repo-modal-title').innerHTML = defaultScope === 'individual'
+                ? '<i class="fa-solid fa-user-plus text-purple-400"></i> Add Individual Links'
+                : '<i class="fa-solid fa-people-group text-cyan-400"></i> Add Team Links';
+            document.getElementById('repo-modal').classList.remove('hidden');
+        }
+
+        function openRepoModalForEdit(id, focusPlatform = null) {
+            const item = reposData.find(r => r.id === id);
+            if (!item) return;
+            populateDropdowns();
+            document.getElementById('repo-edit-id').value = item.id;
+            document.getElementById('repo-scope-select').value = item.scope || 'team';
+            toggleRepoScopeFields();
+
+            if (item.scope === 'individual') {
+                document.getElementById('repo-fellow-select').value = item.ownerName;
+            } else {
+                document.getElementById('repo-team-select').value = item.team;
+            }
+
+            const links = item.links || { github: item.url || '', linkedin: '', instagram: '', youtube: '', x: '' };
+            document.getElementById('repo-project-name').value = item.project || '';
+            document.getElementById('repo-github-url').value = links.github || '';
+            document.getElementById('repo-linkedin-url').value = links.linkedin || '';
+            document.getElementById('repo-instagram-url').value = links.instagram || '';
+            document.getElementById('repo-youtube-url').value = links.youtube || '';
+            document.getElementById('repo-x-url').value = links.x || '';
+
+            document.getElementById('repo-modal-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-cyan-400"></i> Edit Links (${item.ownerName})`;
+            document.getElementById('repo-modal').classList.remove('hidden');
+
+            if (focusPlatform) {
+                const inputMap = {
+                    github: 'repo-github-url',
+                    linkedin: 'repo-linkedin-url',
+                    instagram: 'repo-instagram-url',
+                    youtube: 'repo-youtube-url',
+                    x: 'repo-x-url'
+                };
+                const targetEl = document.getElementById(inputMap[focusPlatform]);
+                if (targetEl) setTimeout(() => targetEl.focus(), 50);
+            }
+        }
+
+        function openReportModal() { document.getElementById('report-modal').classList.remove('hidden'); }
+        function closeModal(modalId) { document.getElementById(modalId).classList.add('hidden'); }
+
+        // Core Auto-Rank & Points Award Engine
+        function applyPointsAndAutoRank(name, pts, activityLabel, notes) {
+            const beforeRanked = computeRankedStudents();
+            const oldRanks = {};
+            beforeRanked.forEach(s => {
+                oldRanks[s.name] = s.rank;
+            });
+
+            const student = studentsData.find(s => s.name === name);
+            if (!student) return;
+
+            const oldRank = oldRanks[name];
+            student.points = Math.max(0, student.points + pts);
+            student.activities += 1;
+
+            const afterRanked = computeRankedStudents();
+
+            // Compute rank changes for all fellows
+            lastRankDeltas = {};
+            let newRank = oldRank;
+            afterRanked.forEach(s => {
+                lastRankDeltas[s.name] = oldRanks[s.name] - s.rank;
+                if (s.name === name) newRank = s.rank;
+            });
+            lastUpdatedFellow = name;
+
+            pointsLog.unshift({
+                name,
+                pts,
+                activity: activityLabel,
+                notes: notes || '',
+                oldRank,
+                newRank,
+                newTotal: student.points,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+
+            saveStorage();
+            renderAll();
+
+            const rankSummary = oldRank !== newRank
+                ? `Rank auto-updated: #${oldRank} → #${newRank}`
+                : `Rank: #${newRank}`;
+            showToast(`${pts >= 0 ? '+' + pts : pts} pts awarded to ${name}! ${rankSummary}`);
+        }
+
+        function quickAwardPoints(name, pts, activityLabel) {
+            applyPointsAndAutoRank(name, pts, activityLabel, 'Quick award');
+        }
+
+        // Form Handlers
+        function handleAwardPoints(e) {
+            e.preventDefault();
+            const name = document.getElementById('point-fellow-select').value;
+            const activityType = document.getElementById('point-activity-select').value;
+            const notes = document.getElementById('point-notes').value.trim();
+
+            let pts = 30;
+            let activityLabel = activityType;
+            if (activityType === 'CUSTOM') {
+                pts = parseInt(document.getElementById('point-custom-value').value, 10) || 0;
+                activityLabel = `Custom Adjustment (${pts >= 0 ? '+' + pts : pts} pts)`;
+            } else {
+                const match = activityType.match(/\((\d+)\s*pts\)/);
+                pts = match ? parseInt(match[1], 10) : 30;
+            }
+
+            applyPointsAndAutoRank(name, pts, activityLabel, notes);
+            document.getElementById('points-form').reset();
+            toggleCustomPointsInput();
+            closeModal('points-modal');
+        }
+
+        function handleRepoSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('repo-edit-id').value;
+            const scope = document.getElementById('repo-scope-select').value;
+            const project = document.getElementById('repo-project-name').value.trim();
+
+            const links = {
+                github: document.getElementById('repo-github-url').value.trim(),
+                linkedin: document.getElementById('repo-linkedin-url').value.trim(),
+                instagram: document.getElementById('repo-instagram-url').value.trim(),
+                youtube: document.getElementById('repo-youtube-url').value.trim(),
+                x: document.getElementById('repo-x-url').value.trim()
+            };
+
+            const hasAnyLink = Object.values(links).some(v => v.length > 0);
+            if (!hasAnyLink) {
+                alert('Please enter at least one link (GitHub, LinkedIn, Instagram, YouTube, or X).');
+                return;
+            }
+
+            let team = document.getElementById('repo-team-select').value;
+            let ownerName = team;
+            if (scope === 'individual') {
+                ownerName = document.getElementById('repo-fellow-select').value;
+                const fellowObj = studentsData.find(s => s.name === ownerName);
+                team = fellowObj ? fellowObj.team : 'Team 1';
+            }
+
+            if (editId) {
+                const existing = reposData.find(r => r.id === editId);
+                if (existing) {
+                    existing.scope = scope;
+                    existing.team = team;
+                    existing.ownerName = ownerName;
+                    existing.project = project;
+                    existing.links = links;
+                }
+                showToast(`Links updated for ${ownerName}!`);
+            } else {
+                reposData.unshift({
+                    id: `repo-${Date.now()}`,
+                    scope,
+                    team,
+                    ownerName,
+                    project,
+                    links,
+                    status: "Pending Review"
+                });
+                showToast(`Links added for ${ownerName}!`);
+            }
+
+            syncSocialLinksFromTracker(false);
+            saveStorage();
+            renderAnnouncementsFeed();
+            renderRepos();
+            closeModal('repo-modal');
+            document.getElementById('repo-form').reset();
+        }
+
+        function handleReportSubmit(e) {
+            e.preventDefault();
+            const team = document.getElementById('report-team').value;
+            const cycle = document.getElementById('report-cycle').value;
+            const work = document.getElementById('report-work').value;
+            const blockers = document.getElementById('report-blockers').value;
+            const next = document.getElementById('report-next').value;
+
+            reportsData.unshift({ cycle, team, work, blockers, next });
+            saveStorage();
+            renderReports();
+            closeModal('report-modal');
+            document.getElementById('report-form').reset();
+            showToast('Daily Report logged successfully!');
+        }
+
+        function toggleRepoStatus(id) {
+            const repo = reposData.find(r => r.id === id);
+            if (repo) {
+                repo.status = repo.status === 'Verified' ? 'Pending Review' : 'Verified';
+                saveStorage();
+                renderRepos();
+                showToast(`Status updated for ${repo.ownerName}`);
+            }
+        }
+
+        function deleteRepoEntry(id) {
+            const repo = reposData.find(r => r.id === id);
+            if (!repo) return;
+            if (confirm(`Remove links entry for "${repo.ownerName}"?`)) {
+                reposData = reposData.filter(r => r.id !== id);
+                syncSocialLinksFromTracker(false);
+                saveStorage();
+                renderAnnouncementsFeed();
+                renderRepos();
+                showToast(`Removed entry for ${repo.ownerName}`);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        function exportData() {
+            const data = { students: studentsData, pointsLog: pointsLog, repos: reposData, reports: reportsData, socialUpdates: socialUpdatesData, feedConfig: feedConfig };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Internal-Internship-Cohart2026_backup.json';
+            a.click();
+            showToast('Backup exported successfully!');
+        }
+
+        function resetData() {
+            if (confirm('Are you sure you want to reset all members back to 0 points and default state?')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            initStorage();
+            renderAll();
+            fetchSocialUpdates(false);
+        };
+    </script>
+</body>
+</html>
