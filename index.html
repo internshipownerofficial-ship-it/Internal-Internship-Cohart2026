@@ -2967,7 +2967,7 @@ create policy "Authenticated admin write cohort_state"
         saveStorage = function() {
             __localSaveStorage();
             if (!isApplyingRemoteState && isAdminLoggedIn()) {
-                pushLocalStateToSupabase(false);
+                pushLocalStateToSupabase(true);
             }
         };
 
